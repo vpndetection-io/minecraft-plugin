@@ -101,15 +101,30 @@ class EngineTest {
     }
 
     @Test
-    void aSpentAllowanceLetsPlayersInAndTellsStaffOnce() throws Exception {
+    void aSpentDayWithoutAKeyLetsPlayersInAndTellsStaffOnceToGetAFreeKey() throws Exception {
         api.route("/" + VPN_IP, request -> new StubApi.Answer(429, "{\"error\":\"quota exceeded\"}", 0));
+        enable();
+        for (int i = 0; i < 3; i++) {
+            assertFalse(engine.login("Steve", UUID.randomUUID(), InetAddress.getByName(VPN_IP)).isBlocked());
+        }
+        assertEquals(1, platform.notified.stream()
+                .filter(n -> n.contains("without an API key are used up for today") && n.contains("/vpnd login"))
+                .count(), platform.notified.toString());
+        assertEquals(3, engine.failed.get());
+    }
+
+    @Test
+    void aKeysSpentAllowanceLetsPlayersInAndTellsStaffOnce() throws Exception {
+        api.answer("/api/v1/entitlement", ENTITLEMENT);
+        api.route("/" + VPN_IP, request -> new StubApi.Answer(429, "{\"error\":\"quota exceeded\"}", 0));
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("config.yml"), "api-key: \"vd_test_0123456789abcdef\"\n");
         enable();
         for (int i = 0; i < 3; i++) {
             assertFalse(engine.login("Steve", UUID.randomUUID(), InetAddress.getByName(VPN_IP)).isBlocked());
         }
         assertEquals(1, platform.notified.stream().filter(n -> n.contains("allowance is spent")).count(),
                 platform.notified.toString());
-        assertEquals(3, engine.failed.get());
     }
 
     @Test
