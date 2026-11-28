@@ -23,13 +23,13 @@ class EngineTest {
             + "\"apikey\":{\"id\":\"10c2b437-3aa2-4a63-bd17-8e7c8c7f0def\",\"expires\":null,\"allowed_cidrs\":[]},"
             + "\"plan\":{\"key\":\"starter\",\"tier\":\"starter\"},\"usage\":{\"requests\":545,\"quota\":250000,"
             + "\"hard_limit\":null,\"window_start\":\"2026-10-01T00:00:00Z\",\"window_end\":\"2026-11-01T00:00:00Z\"}}";
-    // An organization on the free plan, Unlimited: its usage counts its trial's lookups with every field, over the
-    // trial's window, against its limit (the API's figures, whatever they are).
+    // An organization on the free plan: its usage counts the UTC day's lookups with every field, against its
+    // limit, to the next midnight (the API's figures, whatever they are).
     private static final String FREE_PLAN_ENTITLEMENT = "{\"org_id\":\"f32191d0-ef02-450e-a505-eb5814c35cab\","
             + "\"apikey\":{\"id\":\"10c2b437-3aa2-4a63-bd17-8e7c8c7f0def\",\"expires\":null,\"allowed_cidrs\":[]},"
-            + "\"plan\":{\"key\":\"free\",\"name\":\"Unlimited\",\"tier\":\"free\"},\"usage\":{\"requests\":45,"
-            + "\"quota\":100,\"hard_limit\":null,\"window_start\":\"2026-11-24T00:00:00Z\","
-            + "\"window_end\":\"2026-12-01T00:00:00Z\"}}";
+            + "\"plan\":{\"key\":\"free\",\"name\":\"Free\",\"tier\":\"free\"},\"usage\":{\"requests\":45,"
+            + "\"quota\":100,\"hard_limit\":null,\"window_start\":\"2026-11-28T00:00:00Z\","
+            + "\"window_end\":\"2026-11-29T00:00:00Z\"}}";
     // An organization on one of the Data plan's quotas, whose key (data_4) is never what a player reads.
     private static final String DATA_ENTITLEMENT = ENTITLEMENT.replace("{\"key\":\"starter\",\"tier\":\"starter\"}",
             "{\"key\":\"data_4\",\"name\":\"Data\",\"tier\":\"max\"}");
@@ -153,13 +153,25 @@ class EngineTest {
     }
 
     @Test
-    void aKeyOnNoPaidPlanIsNamedUnlimited() throws Exception {
+    void aKeyOnTheFreePlanCountsTodaysLookupsWithEveryFieldToTheReset() throws Exception {
         api.answer("/api/v1/entitlement", FREE_PLAN_ENTITLEMENT);
         Files.createDirectories(dir);
         Files.writeString(dir.resolve("config.yml"), "api-key: \"vd_test_0123456789abcdef\"\n");
         enable();
-        assertEquals("Signed in with vd_t...cdef from config.yml: Unlimited plan, 45 of 100 lookups with every "
-                + "field used in its trial to 2026-12-01.", waitFor(platform.infos, "Signed in"));
+        assertEquals("Signed in with vd_t...cdef from config.yml: Free plan, 45 of 100 lookups with every field "
+                + "today, resetting at 00:00 UTC.", waitFor(platform.infos, "Signed in"));
+    }
+
+    // Past them come the basics, which carry no VPN flag.
+    @Test
+    void aFreeKeyPastTodaysLookupsWithEveryFieldGoesOnWithTorRelaysAndCountriesAlone() throws Exception {
+        api.answer("/api/v1/entitlement", FREE_PLAN_ENTITLEMENT.replace("\"requests\":45", "\"requests\":100"));
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("config.yml"), "api-key: \"vd_test_0123456789abcdef\"\n");
+        enable();
+        assertEquals("Signed in with vd_t...cdef from config.yml: Free plan, today's lookups with every field are "
+                + "used, so lookups go on with Tor, relays and countries alone until 00:00 UTC.",
+                waitFor(platform.infos, "Signed in"));
     }
 
     @Test
@@ -205,7 +217,7 @@ class EngineTest {
         String after = Files.readString(dir.resolve("config.yml"));
         assertEquals(before.replace("api-key: \"\"", "api-key: \"vd_test_0123456789abcdef\""), after);
         Verdict verdict = engine.login("Steve", UUID.randomUUID(), InetAddress.getByName(VPN_IP));
-        assertEquals("Tor, hosting network (M247 Europe SRL)", verdict.reason());
+        assertEquals("Tor", verdict.reason());
         assertTrue(api.requests.stream().anyMatch(r -> ("/" + VPN_IP).equals(r.path())
                 && "Bearer vd_test_0123456789abcdef".equals(r.header("Authorization"))));
     }

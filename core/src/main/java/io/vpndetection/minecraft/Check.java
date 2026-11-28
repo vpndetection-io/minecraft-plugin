@@ -42,30 +42,21 @@ public enum Check {
         }
     },
     HOSTING {
-        // An answer without a key carries no hosting flag but does say what kind of network
-        // announces the address, which tells a datacenter apart from an ISP well enough to keep bots
-        // out. The flag, which a key's answer carries, is per address and wins. A privacy relay is
-        // judged by the relay check alone: iCloud Private Relay, WARP and the company gateways run on
-        // hosting networks, and most of their addresses answer is_hosting too.
+        // A paid plan's, or a free key's full answers: the network's type is a paid answer's too, so an
+        // answer without is_hosting has nothing to judge hosting by. A privacy relay is judged by the
+        // relay check alone: iCloud Private Relay, WARP and the company gateways run on hosting
+        // networks, and most of their addresses answer is_hosting too.
         @Override
         boolean served(Result result) {
-            return result.isHosting().isPresent() || result.asn().isPresent();
+            return result.isHosting().isPresent();
         }
 
         @Override
         Optional<String> match(Result result) {
-            if (result.isRelay().orElse(false)) {
+            if (result.isRelay().orElse(false) || !result.isHosting().orElse(false)) {
                 return Optional.empty();
             }
-            if (result.isHosting().isPresent()) {
-                if (!result.isHosting().get()) {
-                    return Optional.empty();
-                }
-                return Optional.of(named("hosting", result.hosting().map(ClassDetail::getProvider)));
-            }
-            return result.asn()
-                    .filter(asn -> "hosting".equalsIgnoreCase(asn.getType()))
-                    .map(asn -> named("hosting network", Optional.ofNullable(asn.getName())));
+            return Optional.of(named("hosting", result.hosting().map(ClassDetail::getProvider)));
         }
     },
     PROXY {

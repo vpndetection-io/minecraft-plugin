@@ -9,7 +9,7 @@
 ## ⚡ Up in a minute
 
 1. Put the jar in your server's `plugins` folder and restart
-2. VPNs, Tor and hosting networks are blocked from the first join, with no account
+2. VPNs and Tor are blocked from the first join, with no account
 3. On a network, install it on the proxy alone: Velocity or BungeeCord sees each player once
 
 ## 🔧 You decide what happens
@@ -22,8 +22,8 @@
 
 ## 🎁 Free to start
 
-- No account: VPNs, Tor, hosting networks, privacy relays and countries, on every join
-- Free account, signed in with `/vpnd login`: try every check, proxies included
+- No account: VPNs, Tor, privacy relays and countries
+- Free account, signed in with `/vpnd login`: try every check, hosting networks and proxies included
 - Paid plan: every check on every join, with the provider named in your messages
 
 ## 🚀 Built for busy servers

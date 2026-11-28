@@ -5,6 +5,7 @@ import io.vpndetection.VPNDetectionException;
 import io.vpndetection.model.Asn;
 import io.vpndetection.model.ClassDetail;
 import io.vpndetection.model.Entitlement;
+import io.vpndetection.model.EntitlementUsage;
 import io.vpndetection.model.Location;
 import io.vpndetection.model.ProxyDetail;
 import io.vpndetection.model.VpnDetail;
@@ -13,6 +14,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -129,7 +131,8 @@ public final class Commands {
                 + engine.refused.get() + " &7refused, &f" + engine.flagged.get() + " &7flagged, &f"
                 + engine.bypassed.get() + " &7bypassed, &f" + engine.failed.get() + " &7lookups failed.");
         if (state.apiKey() == null) {
-            say(sender, "&7No API key, so proxies aren't checked. Run &f/vpnd login &7to sign in.");
+            say(sender, "&7No API key, so proxies and hosting networks aren't checked. Run &f/vpnd login &7to sign "
+                    + "in.");
             return;
         }
         engine.executor().execute(() -> {
@@ -207,26 +210,31 @@ public final class Commands {
         }
     }
 
-    /** The plan an organization with no subscription is on, which the site and console call Unlimited. */
+    /** The plan an organization with no subscription is on. */
     static final String FREE_PLAN = "free";
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
 
     /**
      * A plan and what is left of it, {@code <plan> plan, <used> of <quota> lookups used, renewing <date>}. The
-     * free plan, Unlimited, answers every lookup with no cap, and with every field through its trial, which is
-     * what its usage counts: {@code Unlimited plan, <used> of <limit> lookups with every field used in its trial
-     * to <date>}. No figure is written here: each is the API's. A paid plan reads "Paid" until the SDK names
-     * plans as the API does (its {@code EntitlementPlan.name}, after 6.13.0): its key is never a name, and the
-     * Data plan's, {@code data_1} and on, read "Data_1".
+     * free plan's usage counts the UTC day's lookups with every field, until its window ends: {@code Free plan,
+     * <used> of <limit> lookups with every field today, resetting at <time> UTC}, and once they are used, the
+     * basics, which carry no VPN flag, until then. No figure is written here: each is the API's. Plans read
+     * "Free" and "Paid" until the SDK names them as the API does (its {@code EntitlementPlan.name}, after
+     * 6.13.0): a key is never a name, and the Data plan's, {@code data_1} and on, read "Data_1".
      */
     static String usage(Entitlement entitlement) {
         String key = entitlement.getPlan() == null ? null : entitlement.getPlan().getKey();
-        String plan = key == null ? "your" : FREE_PLAN.equals(key) ? "Unlimited" : "Paid";
-        if (FREE_PLAN.equals(key) && entitlement.getUsage() != null
-                && entitlement.getUsage().getRequests() != null && entitlement.getUsage().getQuota() != null) {
-            String free = String.format(Locale.ROOT, "%s plan, %,d of %,d lookups with every field used in its "
-                    + "trial", plan, entitlement.getUsage().getRequests(), entitlement.getUsage().getQuota());
-            return entitlement.getUsage().getWindowEnd() == null ? free
-                    : free + " to " + entitlement.getUsage().getWindowEnd().toLocalDate();
+        String plan = key == null ? "your" : FREE_PLAN.equals(key) ? "Free" : "Paid";
+        EntitlementUsage day = entitlement.getUsage();
+        if (FREE_PLAN.equals(key) && day != null && day.getRequests() != null && day.getQuota() != null) {
+            String reset = day.getWindowEnd() == null ? ""
+                    : day.getWindowEnd().withOffsetSameInstant(ZoneOffset.UTC).format(CLOCK) + " UTC";
+            if (day.getQuota() > 0 && day.getRequests() >= day.getQuota()) {
+                return plan + " plan, today's lookups with every field are used, so lookups go on with Tor, relays "
+                        + "and countries alone" + (reset.isEmpty() ? "" : " until " + reset);
+            }
+            return String.format(Locale.ROOT, "%s plan, %,d of %,d lookups with every field today", plan,
+                    day.getRequests(), day.getQuota()) + (reset.isEmpty() ? "" : ", resetting at " + reset);
         }
         StringBuilder out = new StringBuilder(plan + " plan");
         if (entitlement.getUsage() != null) {

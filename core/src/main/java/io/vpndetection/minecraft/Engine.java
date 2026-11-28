@@ -276,9 +276,8 @@ public final class Engine {
     // left, so a wrong key is found before the first player is let in unchecked.
     private void checkKey(State current) {
         if (current.apiKey() == null) {
-            platform.info("No API key, so proxies aren't checked, and hosting goes by the network an address "
-                    + "belongs to. Run /vpnd login to sign in and try both; a paid plan checks "
-                    + "them on every login.");
+            platform.info("No API key, so proxies and hosting networks aren't checked. Run /vpnd login to sign in "
+                    + "and try both; a paid plan checks them on every login.");
             return;
         }
         executor.execute(() -> {

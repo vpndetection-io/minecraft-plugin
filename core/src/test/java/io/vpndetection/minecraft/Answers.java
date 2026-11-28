@@ -49,9 +49,12 @@ final class Answers {
         return keyless(ip, vpn, false, LOCATION_BR, ASN_ISP);
     }
 
-    /** A key on the free plan: the paid answer while its trial lasts, Unlimited's after. */
-    static String trial(String unlimitedOrPaid, boolean expired) {
-        return unlimitedOrPaid.substring(0, unlimitedOrPaid.length() - 1) + ",\"trial_expired\":" + expired + "}";
+    /**
+     * A key on the free plan: the paid answer on the day's first lookups, the basics after. The API's basics
+     * have no is_vpn and no AS type, which SDK 6.13.0 requires, so a test gives the answer with no key.
+     */
+    static String trial(String keylessOrPaid, boolean expired) {
+        return keylessOrPaid.substring(0, keylessOrPaid.length() - 1) + ",\"trial_expired\":" + expired + "}";
     }
 
     /** A paid plan: every member, here a NordVPN exit in an OVH range also seen in a residential pool. */

@@ -3,9 +3,9 @@
 # Guide: https://docs.vpndetection.io/integrations/minecraft
 
 # Your API key. Run /vpnd login to sign in and have it filled in for you, or paste one from
-# https://app.vpndetection.io. Without a key, every check below works but proxy, and hosting goes by
-# the network an address belongs to. Signed in, a server tries every check, and a paid plan answers
-# them all on every login.
+# https://app.vpndetection.io. Without a key, vpn, tor, relay and countries work for a daily allowance
+# of lookups. Signed in, a server gets every check on each day's first lookups, then tor, relay and
+# countries alone until the next day; a paid plan answers them all on every login.
 api-key: ""
 
 # What happens when a joining player's address is one of these:
@@ -17,10 +17,11 @@ checks:
   vpn: block
   # Tor relays.
   tor: block
-  # Datacenters and cloud providers, where bots and self-hosted VPNs run. Without a key, judged by
-  # the network an address belongs to; with one, address by address.
+  # Datacenters and cloud providers, where bots and self-hosted VPNs run. Needs a paid plan, or a
+  # free key's full answers.
   hosting: block
-  # Residential, datacenter, mobile and public proxies. Needs a paid plan, or the trial.
+  # Residential, datacenter, mobile and public proxies. Needs a paid plan, or a free key's full
+  # answers.
   proxy: block
   # Privacy relays and company web gateways, like iCloud Private Relay.
   relay: allow

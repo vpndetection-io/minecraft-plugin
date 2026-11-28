@@ -77,12 +77,13 @@ class GuardTest {
     }
 
     @Test
-    void anAnswerWithNoKeyFindsAHostingNetworkByTheTypeOfItsAs() throws Exception {
+    void anAnswerWithNoKeyIsNeverHostingThoughItsNetworkIsTypedSo() throws Exception {
         String ip = "146.70.116.130";
         api.answer("/" + ip, Answers.keyless(ip, false, false, Answers.LOCATION_AT, Answers.ASN_M247));
-        Verdict verdict = check(guard("checks: {vpn: block, hosting: alert}", ""), ip);
-        assertEquals(Action.ALERT, verdict.action());
-        assertEquals("hosting network (M247 Europe SRL)", verdict.reason());
+        Verdict verdict = check(guard("checks: {vpn: block, hosting: alert, proxy: allow}", ""), ip);
+        assertEquals(Action.ALLOW, verdict.action());
+        assertEquals(List.of("checks.hosting is alert, but it needs a paid plan or a free key's full answers "
+                + "(run /vpnd login to get a key), so it never matches."), warnings);
     }
 
     @Test
@@ -104,18 +105,20 @@ class GuardTest {
     }
 
     @Test
-    void aFreePlanKeyPastItsDailyTrialIsAnsweredAsUnlimitedAndSaysWhatItLacks() throws Exception {
+    void aFreeKeyPastTheDaysFullAnswersSaysWhatItLacks() throws Exception {
         String ip = "146.70.116.130";
         api.answer("/" + ip, Answers.trial(Answers.keyless(ip, false, false, Answers.LOCATION_AT, Answers.ASN_M247), true));
         Verdict verdict = check(guard("api-key: \"vd_test_0123456789abcdef\"\nchecks: {hosting: block, proxy: block}", ""), ip);
-        assertEquals(Action.BLOCK, verdict.action());
-        assertEquals("hosting network (M247 Europe SRL)", verdict.reason());
-        assertTrue(warnings.stream().anyMatch(w -> w.startsWith("checks.proxy is block") && w.contains("free plan")),
-                warnings.toString());
+        assertEquals(Action.ALLOW, verdict.action());
+        for (String check : List.of("checks.hosting is block", "checks.proxy is block")) {
+            assertTrue(warnings.stream().anyMatch(w -> w.startsWith(check)
+                    && w.contains("your key's answer doesn't carry it") && w.contains("a free key's full answers")),
+                    warnings.toString());
+        }
     }
 
     @Test
-    void aTrialKeyWithinItsDayIsAnsweredInFull() throws Exception {
+    void aFreeKeyWithinTheDaysFullAnswersIsAnsweredInFull() throws Exception {
         api.answer("/" + VPN_IP, Answers.trial(Answers.paid(VPN_IP), false));
         Verdict verdict = check(guard("checks: {vpn: alert, hosting: block, proxy: block}", ""), VPN_IP);
         assertEquals(Action.BLOCK, verdict.action());
