@@ -225,7 +225,7 @@ class EngineTest {
     @Test
     void aSavedKeyKeepsEveryOtherLineAndIsUsedAtOnce() throws Exception {
         api.answer("/api/v1/entitlement", ENTITLEMENT);
-        api.answer("/" + VPN_IP, Answers.trial(Answers.keyless(VPN_IP, false, true, Answers.LOCATION_AT, Answers.ASN_M247), true));
+        api.answer("/" + VPN_IP, Answers.capped(Answers.keyless(VPN_IP, false, true, Answers.LOCATION_AT, Answers.ASN_M247), true));
         enable();
         String before = Files.readString(dir.resolve("config.yml"));
         assertTrue(engine.saveApiKey("vd_test_0123456789abcdef"));
