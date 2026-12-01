@@ -2,6 +2,20 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.1.0 - 2026-12-01
+
+### Features
+
+- Take SDK 7.0.0: a capped lookup lets players in and logs an error ([`2429c95`](https://github.com/vpndetection-io/minecraft-plugin/commit/2429c952fc845c8aa3aa2cf626465c75a1161650))
+  - Once your organization's lookups with every field are used up, a free key's for the day or a paid plan's cap, a login is a failed lookup: the player is let in (refused under `fail-closed`), and the console logs it as an error, with staff told in chat, once an hour. `/vpnd check` still shows the basics and says logins aren't checked until the lookups reset.
+  - `/vpnd status` names your plan as your account does, and `/vpnd check` says whether a bot uses the address and, on a paid plan, whose. A rule can name `is_bot`, `is_anycast`, `hostname` and the answer's other fields.
+
+### Fixes
+
+- Without a key, a spent day's warning says how to get a free key ([`03a1152`](https://github.com/vpndetection-io/minecraft-plugin/commit/03a115255d2f75beadf23b75e3e80aa62484d42c))
+- Count a free key's day of full lookups, and check hosting on full answers alone ([`c3b56db`](https://github.com/vpndetection-io/minecraft-plugin/commit/c3b56dbdcb5f94274707f1945d3ad46a48175f15))
+  - `/vpnd status` counts today's lookups with every field and says when they reset. `hosting` reads the hosting flag alone, which a paid plan or a free key's full answers carry.
+
 ## 1.0.14 - 2026-11-27
 
 ### Fixes
