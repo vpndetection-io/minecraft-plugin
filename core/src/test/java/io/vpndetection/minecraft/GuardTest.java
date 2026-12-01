@@ -105,16 +105,15 @@ class GuardTest {
     }
 
     @Test
-    void aFreeKeyPastTheDaysFullAnswersSaysWhatItLacks() throws Exception {
+    void aCappedAnswerIsAFailedLookupOpenOrUnderFailClosed() throws Exception {
         String ip = "146.70.116.130";
-        api.answer("/" + ip, Answers.capped(Answers.keyless(ip, false, false, Answers.LOCATION_AT, Answers.ASN_M247), true));
-        Verdict verdict = check(guard("api-key: \"vd_test_0123456789abcdef\"\nchecks: {hosting: block, proxy: block}", ""), ip);
-        assertEquals(Action.ALLOW, verdict.action());
-        for (String check : List.of("checks.hosting is block", "checks.proxy is block")) {
-            assertTrue(warnings.stream().anyMatch(w -> w.startsWith(check)
-                    && w.contains("your key's answer doesn't carry it") && w.contains("a free key's full answers")),
-                    warnings.toString());
-        }
+        api.answer("/" + ip, Answers.capped(Answers.keyless(ip, false, true, Answers.LOCATION_AT, Answers.ASN_M247), true));
+        Verdict open = check(guard("api-key: \"vd_test_0123456789abcdef\"\nchecks: {tor: block}", ""), ip);
+        assertEquals(Action.ALLOW, open.action());
+        assertTrue(open.error().isPresent());
+        Verdict closed = check(guard("api-key: \"vd_test_0123456789abcdef\"\nchecks: {tor: block}\nfail-closed: true", ""), ip);
+        assertEquals(Action.BLOCK, closed.action());
+        assertEquals(List.of("lookup failed"), closed.reasons());
     }
 
     @Test

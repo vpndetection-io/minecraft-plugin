@@ -23,6 +23,9 @@ public interface Platform {
 
     void warn(String message);
 
+    /** Logs at the platform's error level, for what leaves players unchecked until someone acts. */
+    void error(String message);
+
     /** Sends a line, already colored, to every online player holding {@code permission}. */
     void notify(String permission, String text);
 

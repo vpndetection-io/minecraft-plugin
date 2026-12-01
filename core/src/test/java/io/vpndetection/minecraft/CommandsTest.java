@@ -79,7 +79,7 @@ class CommandsTest {
         run("check", "steve");
         waitForLines(4);
         assertEquals("VPNDetection on 45.83.91.1 (Steve)", said.get(0));
-        assertEquals("VPN yes (nordvpn), Tor no, hosting yes (ovh), proxy residential (brightdata), relay no",
+        assertEquals("VPN yes (nordvpn), Tor no, hosting yes (ovh), proxy residential (brightdata), relay no, bot no",
                 said.get(1));
         assertEquals("Country Austria (AT), network AS9009 M247 Europe SRL (hosting)", said.get(2));
         assertEquals("A login gets: refused, for VPN (nordvpn), hosting (ovh), residential proxy (brightdata)",
@@ -91,9 +91,28 @@ class CommandsTest {
         api.answer("/1.2.3.4", Answers.keyless("1.2.3.4", false));
         run("check", "1.2.3.4");
         waitForLines(4);
-        assertEquals("VPN no, Tor no, hosting not in your plan, proxy not in your plan, relay no", said.get(1));
+        assertEquals("VPN no, Tor no, hosting not in your plan, proxy not in your plan, relay no, "
+                + "bot not in your plan", said.get(1));
         assertEquals("Country Brazil (BR), network AS28573 Claro NXT (isp)", said.get(2));
         assertEquals("A login gets: let in", said.get(3));
+    }
+
+    @Test
+    void checkNamesWhoseBotAPaidAnswerFinds() throws Exception {
+        api.answer("/66.249.66.1", Answers.paidBot("66.249.66.1"));
+        run("check", "66.249.66.1");
+        waitForLines(4);
+        assertEquals("VPN no, Tor no, hosting no, proxy no, relay no, bot yes (Google, verified)", said.get(1));
+    }
+
+    @Test
+    void checkOnACappedAnswerShowsTheBasicsAndThatLoginsGoUnchecked() throws Exception {
+        api.answer("/1.2.3.4", Answers.capped(Answers.keyless("1.2.3.4", false), true));
+        run("check", "1.2.3.4");
+        waitForLines(5);
+        assertEquals("Your organization's lookups with every field are used up, so this answer has the basics, "
+                + "and logins aren't checked until they reset.", said.get(1));
+        assertEquals("A login gets: let in unchecked, as the lookup failed", said.get(4));
     }
 
     @Test

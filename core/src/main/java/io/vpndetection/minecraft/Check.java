@@ -19,12 +19,12 @@ public enum Check {
     VPN {
         @Override
         boolean served(Result result) {
-            return true;
+            return result.isVpn().isPresent();
         }
 
         @Override
         Optional<String> match(Result result) {
-            if (!result.isVpn()) {
+            if (!result.isVpn().orElse(false)) {
                 return Optional.empty();
             }
             return Optional.of(named("VPN", result.vpn().map(VpnDetail::getProvider)));

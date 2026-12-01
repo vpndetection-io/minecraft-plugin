@@ -47,6 +47,11 @@ final class PaperPlatform implements Platform {
     }
 
     @Override
+    public void error(String message) {
+        plugin.getLogger().severe(message);
+    }
+
+    @Override
     public void notify(String permission, String text) {
         scheduler.global(() -> {
             for (Player player : Bukkit.getOnlinePlayers()) {

@@ -1,10 +1,13 @@
 package io.vpndetection.minecraft;
 
+import io.vpndetection.CappedAnswerException;
 import io.vpndetection.Result;
 import io.vpndetection.VPNDetectionException;
 import io.vpndetection.model.Asn;
+import io.vpndetection.model.BotDetail;
 import io.vpndetection.model.ClassDetail;
 import io.vpndetection.model.Entitlement;
+import io.vpndetection.model.EntitlementPlan;
 import io.vpndetection.model.EntitlementUsage;
 import io.vpndetection.model.Location;
 import io.vpndetection.model.ProxyDetail;
@@ -104,8 +107,13 @@ public final class Commands {
         engine.executor().execute(() -> {
             Engine.State state = engine.state();
             Result result;
+            CappedAnswerException capped = null;
             try {
                 result = engine.lookup(address);
+            } catch (CappedAnswerException e) {
+                // The basics are still in hand, so they're shown, but a login fails as any failed lookup does.
+                capped = e;
+                result = e.result().orElseThrow();
             } catch (VPNDetectionException e) {
                 say(sender, "&cThe lookup failed: " + e.getMessage());
                 return;
@@ -116,10 +124,16 @@ public final class Commands {
                 say(sender, "&7A private address: nothing is looked up for it, and it's always let in.");
                 return;
             }
+            if (capped != null) {
+                say(sender, "&cYour organization's lookups with every field are used up, so this answer has the "
+                        + "basics, and logins aren't checked until they reset.");
+            }
             say(sender, flags(result));
             say(sender, where(result));
             boolean exempt = state.bypass().covers(name, uuid, address);
-            say(sender, "&7A login gets: " + outcome(state.guard().judge(result), exempt));
+            Verdict verdict = capped == null ? state.guard().judge(result)
+                    : Verdict.failed(capped, state.settings().failClosed);
+            say(sender, "&7A login gets: " + outcome(verdict, exempt));
         });
     }
 
@@ -218,20 +232,21 @@ public final class Commands {
      * A plan and what is left of it, {@code <plan> plan, <used> of <quota> lookups used, renewing <date>}. The
      * free plan's usage counts the UTC day's lookups with every field, until its window ends: {@code Free plan,
      * <used> of <limit> lookups with every field today, resetting at <time> UTC}, and once they are used, the
-     * basics, which carry no VPN flag, until then. No figure is written here: each is the API's. Plans read
-     * "Free" and "Paid" until the SDK names them as the API does (its {@code EntitlementPlan.name}, after
-     * 6.13.0): a key is never a name, and the Data plan's, {@code data_1} and on, read "Data_1".
+     * that logins aren't checked until then. No figure is written here: each is the API's. The plan is named
+     * as the API names it, so a renamed plan, or the Data plan sold at several quotas, reads right with no
+     * update: a key is only compared, never shown.
      */
     static String usage(Entitlement entitlement) {
-        String key = entitlement.getPlan() == null ? null : entitlement.getPlan().getKey();
-        String plan = key == null ? "your" : FREE_PLAN.equals(key) ? "Free" : "Paid";
+        EntitlementPlan p = entitlement.getPlan();
+        String key = p == null ? null : p.getKey();
+        String plan = p == null || p.getName() == null || p.getName().isBlank() ? "your" : p.getName();
         EntitlementUsage day = entitlement.getUsage();
         if (FREE_PLAN.equals(key) && day != null && day.getRequests() != null && day.getQuota() != null) {
             String reset = day.getWindowEnd() == null ? ""
                     : day.getWindowEnd().withOffsetSameInstant(ZoneOffset.UTC).format(CLOCK) + " UTC";
             if (day.getQuota() > 0 && day.getRequests() >= day.getQuota()) {
-                return plan + " plan, today's lookups with every field are used, so lookups go on with Tor, relays "
-                        + "and countries alone" + (reset.isEmpty() ? "" : " until " + reset);
+                return plan + " plan, today's lookups with every field are used, so logins aren't checked"
+                        + (reset.isEmpty() ? "" : " until " + reset);
             }
             return String.format(Locale.ROOT, "%s plan, %,d of %,d lookups with every field today", plan,
                     day.getRequests(), day.getQuota()) + (reset.isEmpty() ? "" : ", resetting at " + reset);
@@ -254,11 +269,12 @@ public final class Commands {
 
     private static String flags(Result r) {
         List<String> parts = new ArrayList<>();
-        parts.add(field("VPN", Optional.of(r.isVpn()), r.vpn().map(VpnDetail::getProvider)));
+        parts.add(field("VPN", r.isVpn(), r.vpn().map(VpnDetail::getProvider)));
         parts.add(field("Tor", r.isTor(), Optional.empty()));
         parts.add(field("hosting", r.isHosting(), r.hosting().map(ClassDetail::getProvider)));
         parts.add("&7proxy " + proxies(r));
         parts.add(field("relay", r.isRelay(), r.relay().map(ClassDetail::getProvider)));
+        parts.add(field("bot", r.isBot(), r.bot().map(Commands::bot)));
         return String.join("&7, ", parts);
     }
 
@@ -270,6 +286,16 @@ public final class Commands {
             return "&7" + label + " &fno";
         }
         return "&7" + label + " &cyes" + provider.filter(p -> !p.isBlank()).map(p -> " (" + p + ")").orElse("");
+    }
+
+    // A paid answer says whose bot uses the address, and whether its operator vouches for it.
+    private static String bot(BotDetail b) {
+        String who = b.getProviderName() == null || b.getProviderName().isBlank() ? b.getProvider()
+                : b.getProviderName();
+        if (who == null || who.isBlank()) {
+            return "";
+        }
+        return Boolean.TRUE.equals(b.getVerified()) ? who + ", verified" : who;
     }
 
     private static String proxies(Result r) {
@@ -322,7 +348,7 @@ public final class Commands {
         return switch (verdict.action()) {
             case BLOCK -> "&crefused&7, for " + verdict.reason();
             case ALERT -> "&elet in, and staff alerted&7, for " + verdict.reason();
-            case ALLOW -> "&alet in";
+            case ALLOW -> verdict.error().isPresent() ? "&elet in unchecked&7, as the lookup failed" : "&alet in";
         };
     }
 

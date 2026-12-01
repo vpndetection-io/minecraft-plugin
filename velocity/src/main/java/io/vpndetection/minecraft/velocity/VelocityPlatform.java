@@ -45,6 +45,11 @@ final class VelocityPlatform implements Platform {
     }
 
     @Override
+    public void error(String message) {
+        logger.error(message);
+    }
+
+    @Override
     public void notify(String permission, String text) {
         for (Player player : proxy.getAllPlayers()) {
             if (player.hasPermission(permission)) {

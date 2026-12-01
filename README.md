@@ -33,7 +33,7 @@ It runs on Java 17 or newer: Paper, Spigot, Purpur, Folia and other Bukkit serve
 | `proxy` | Residential, datacenter, mobile and public proxies | a paid plan or a free key's full answers | `block` |
 | `relay` | Privacy relays and company web gateways, like iCloud Private Relay | nothing | `allow` |
 
-A paid plan, or a free key's full answers, names the VPN, hosting or proxy provider in your messages. A privacy relay is judged by `relay` alone, even where it runs on a hosting network, so iCloud Private Relay and WARP users get in by default. A server signed in on the free plan gets every check on each day's first lookups, then the basics until the next day: Tor, relays and countries, with no VPN flag. A check the answer doesn't carry is skipped, and the console says so once. The [pricing page](https://vpndetection.io/pricing) says what each plan answers.
+A paid plan, or a free key's full answers, names the VPN, hosting or proxy provider in your messages. A privacy relay is judged by `relay` alone, even where it runs on a hosting network, so iCloud Private Relay and WARP users get in by default. A server signed in on the free plan gets every check on each day's first lookups. Past them, logins aren't checked until the next day, and the console logs it as an error. A check the answer doesn't carry is skipped, and the console says so once. The [pricing page](https://vpndetection.io/pricing) says what each plan answers.
 
 Countries need no key. List the two-letter codes to refuse in `countries.block`, or the only ones to let in in `countries.allow`:
 
@@ -91,7 +91,7 @@ Players and addresses that are never checked live in `bypass.txt`, beside `confi
 
 ## When a lookup fails
 
-If our API can't be reached or your allowance is spent, the player is let in, so an outage of ours never locks out your players. Set `fail-closed: true` to refuse them instead. A login waits at most 2.5 seconds for its lookup. On a proxy the lookup starts as the player connects and runs while they sign in, so a login rarely waits on it at all.
+If our API can't be reached or your lookups are used up, the player is let in, so an outage of ours never locks out your players. That includes a key past its organization's lookups with every field, a free key's for the day or a paid plan's cap: logins aren't checked until they reset, and the console logs it as an error. Set `fail-closed: true` to refuse them instead. A login waits at most 2.5 seconds for its lookup. On a proxy the lookup starts as the player connects and runs while they sign in, so a login rarely waits on it at all.
 
 ## What it sends
 

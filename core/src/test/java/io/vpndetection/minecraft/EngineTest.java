@@ -21,7 +21,7 @@ class EngineTest {
     private static final String VPN_IP = "45.83.91.1";
     private static final String ENTITLEMENT = "{\"org_id\":\"f32191d0-ef02-450e-a505-eb5814c35cab\","
             + "\"apikey\":{\"id\":\"10c2b437-3aa2-4a63-bd17-8e7c8c7f0def\",\"expires\":null,\"allowed_cidrs\":[]},"
-            + "\"plan\":{\"key\":\"starter\",\"tier\":\"starter\"},\"usage\":{\"requests\":545,\"quota\":250000,"
+            + "\"plan\":{\"key\":\"starter\",\"name\":\"Starter\",\"tier\":\"starter\"},\"usage\":{\"requests\":545,\"quota\":250000,"
             + "\"hard_limit\":null,\"window_start\":\"2026-10-01T00:00:00Z\",\"window_end\":\"2026-11-01T00:00:00Z\"}}";
     // An organization on the free plan: its usage counts the UTC day's lookups with every field, against its
     // limit, to the next midnight (the API's figures, whatever they are).
@@ -31,7 +31,7 @@ class EngineTest {
             + "\"quota\":100,\"hard_limit\":null,\"window_start\":\"2026-11-28T00:00:00Z\","
             + "\"window_end\":\"2026-11-29T00:00:00Z\"}}";
     // An organization on one of the Data plan's quotas, whose key (data_4) is never what a player reads.
-    private static final String DATA_ENTITLEMENT = ENTITLEMENT.replace("{\"key\":\"starter\",\"tier\":\"starter\"}",
+    private static final String DATA_ENTITLEMENT = ENTITLEMENT.replace("{\"key\":\"starter\",\"name\":\"Starter\",\"tier\":\"starter\"}",
             "{\"key\":\"data_4\",\"name\":\"Data\",\"tier\":\"max\"}");
 
     @TempDir
@@ -162,7 +162,7 @@ class EngineTest {
         Files.writeString(dir.resolve("config.yml"), "api-key: \"vd_test_0123456789abcdef\"\n");
         enable();
         String said = waitFor(platform.infos, "Signed in");
-        assertEquals("Signed in with vd_t...cdef from config.yml: Paid plan, 545 of 250,000 lookups used, "
+        assertEquals("Signed in with vd_t...cdef from config.yml: Starter plan, 545 of 250,000 lookups used, "
                 + "renewing 2026-11-01.", said);
         assertEquals("Bearer vd_test_0123456789abcdef", api.requests.get(0).header("Authorization"));
     }
@@ -177,15 +177,15 @@ class EngineTest {
                 + "today, resetting at 00:00 UTC.", waitFor(platform.infos, "Signed in"));
     }
 
-    // Past them come the basics, which carry no VPN flag.
+    // Past them the API answers the basics, which the SDK raises as a failed lookup.
     @Test
-    void aFreeKeyPastTodaysLookupsWithEveryFieldGoesOnWithTorRelaysAndCountriesAlone() throws Exception {
+    void aFreeKeyPastTodaysLookupsWithEveryFieldLeavesLoginsUncheckedUntilTheReset() throws Exception {
         api.answer("/api/v1/entitlement", FREE_PLAN_ENTITLEMENT.replace("\"requests\":45", "\"requests\":100"));
         Files.createDirectories(dir);
         Files.writeString(dir.resolve("config.yml"), "api-key: \"vd_test_0123456789abcdef\"\n");
         enable();
         assertEquals("Signed in with vd_t...cdef from config.yml: Free plan, today's lookups with every field are "
-                + "used, so lookups go on with Tor, relays and countries alone until 00:00 UTC.",
+                + "used, so logins aren't checked until 00:00 UTC.",
                 waitFor(platform.infos, "Signed in"));
     }
 
@@ -195,7 +195,7 @@ class EngineTest {
         Files.createDirectories(dir);
         Files.writeString(dir.resolve("config.yml"), "api-key: \"vd_test_0123456789abcdef\"\n");
         enable();
-        assertEquals("Signed in with vd_t...cdef from config.yml: Paid plan, 545 of 250,000 lookups used, "
+        assertEquals("Signed in with vd_t...cdef from config.yml: Data plan, 545 of 250,000 lookups used, "
                 + "renewing 2026-11-01.", waitFor(platform.infos, "Signed in"));
     }
 
@@ -225,7 +225,7 @@ class EngineTest {
     @Test
     void aSavedKeyKeepsEveryOtherLineAndIsUsedAtOnce() throws Exception {
         api.answer("/api/v1/entitlement", ENTITLEMENT);
-        api.answer("/" + VPN_IP, Answers.capped(Answers.keyless(VPN_IP, false, true, Answers.LOCATION_AT, Answers.ASN_M247), true));
+        api.answer("/" + VPN_IP, Answers.capped(Answers.keyless(VPN_IP, false, true, Answers.LOCATION_AT, Answers.ASN_M247), false));
         enable();
         String before = Files.readString(dir.resolve("config.yml"));
         assertTrue(engine.saveApiKey("vd_test_0123456789abcdef"));
@@ -235,6 +235,25 @@ class EngineTest {
         assertEquals("Tor", verdict.reason());
         assertTrue(api.requests.stream().anyMatch(r -> ("/" + VPN_IP).equals(r.path())
                 && "Bearer vd_test_0123456789abcdef".equals(r.header("Authorization"))));
+    }
+
+    // SDK 7.0.0 raises a capped answer, so a key past its organization's lookups with every field leaves
+    // logins unchecked, which the console says at error level, once, rather than as a warning.
+    @Test
+    void aCappedAnswerLetsThePlayerInAndLogsAnErrorOnce() throws Exception {
+        api.answer("/api/v1/entitlement", ENTITLEMENT);
+        api.answer("/" + VPN_IP, Answers.capped(Answers.keyless(VPN_IP, false, true, Answers.LOCATION_AT, Answers.ASN_M247), true));
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("config.yml"), "api-key: \"vd_test_0123456789abcdef\"\n");
+        enable();
+        Verdict first = engine.login("Steve", UUID.randomUUID(), InetAddress.getByName(VPN_IP));
+        assertEquals(Action.ALLOW, first.action());
+        assertTrue(first.error().isPresent());
+        engine.login("Alex", UUID.randomUUID(), InetAddress.getByName(VPN_IP));
+        assertEquals(1, platform.errors.size(), platform.errors.toString());
+        assertTrue(platform.errors.get(0).startsWith("Your organization's lookups with every field are used up, so "
+                + "players are let in unchecked until they reset"), platform.errors.get(0));
+        assertFalse(platform.warnings.stream().anyMatch(w -> w.contains("used up")), platform.warnings.toString());
     }
 
     private static String waitFor(List<String> lines, String prefix) throws InterruptedException {

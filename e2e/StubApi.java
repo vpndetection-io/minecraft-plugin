@@ -20,7 +20,7 @@ public final class StubApi {
     private static final String LOCATION = "{\"continent\":\"%s\",\"continent_name\":\"\",\"country\":\"%s\","
             + "\"country_name\":\"%s\",\"timezone\":\"\",\"currency_code\":\"\",\"currency_name\":\"\","
             + "\"currency_symbol\":\"\",\"flag_emoji\":\"\",\"flag_unicode\":\"\"}";
-    private static final String ASN = "{\"asn\":%d,\"name\":\"%s\",\"domain\":\"\",\"type\":\"%s\",\"prefix\":\"%s\"}";
+    private static final String ASN = "{\"asn\":%d,\"name\":\"%s\",\"domain\":\"\",\"type\":\"%s\",\"prefix\":\"%s\",\"country\":\"%s\",\"rpki_status\":\"valid\"}";
     private static final String EMPTY = "\"is_cdn\":false,\"is_dcproxy\":false,\"is_mobproxy\":false,\"is_pubproxy\":false,"
             + "\"is_relay\":false,\"is_tor\":false,\"cdn\":{},\"dcproxy\":{},\"mobproxy\":{},\"pubproxy\":{},\"relay\":{},\"tor\":{}";
 
@@ -32,22 +32,22 @@ public final class StubApi {
                     + "\"resproxy\":{\"provider\":\"brightdata\",\"first_seen\":\"2026-08-01\",\"last_seen\":\"2026-10-20\","
                     + "\"hits\":7,\"hits_days_pct\":42,\"providers_num\":2},"
                     + "\"location\":" + String.format(LOCATION, "EU", "FR", "France") + ","
-                    + "\"asn\":" + String.format(ASN, 16276, "OVH SAS", "hosting", "45.83.91.0/24") + "}",
+                    + "\"asn\":" + String.format(ASN, 16276, "OVH SAS", "hosting", "45.83.91.0/24", "FR") + "}",
             // A home connection in Brazil.
             "/177.1.2.3", "{\"ip\":\"177.1.2.3\",\"is_vpn\":false,\"is_hosting\":false,\"is_resproxy\":false," + EMPTY
                     + ",\"vpn\":{},\"hosting\":{},\"resproxy\":{},"
                     + "\"location\":" + String.format(LOCATION, "SA", "BR", "Brazil") + ","
-                    + "\"asn\":" + String.format(ASN, 28573, "Claro NXT", "isp", "177.0.0.0/14") + "}",
+                    + "\"asn\":" + String.format(ASN, 28573, "Claro NXT", "isp", "177.0.0.0/14", "BR") + "}",
             // A home connection in a country the run's config.yml refuses.
             "/36.110.1.2", "{\"ip\":\"36.110.1.2\",\"is_vpn\":false,\"is_hosting\":false,\"is_resproxy\":false," + EMPTY
                     + ",\"vpn\":{},\"hosting\":{},\"resproxy\":{},"
                     + "\"location\":" + String.format(LOCATION, "AS", "CN", "China") + ","
-                    + "\"asn\":" + String.format(ASN, 4847, "China Networks Inter-Exchange", "isp", "36.110.0.0/16") + "}",
+                    + "\"asn\":" + String.format(ASN, 4847, "China Networks Inter-Exchange", "isp", "36.110.0.0/16", "CN") + "}",
             // A VPN that bypass.txt lists, so it must never be asked about.
             "/8.8.4.4", "{\"ip\":\"8.8.4.4\",\"is_vpn\":true}",
             "/api/v1/entitlement", "{\"org_id\":\"f32191d0-ef02-450e-a505-eb5814c35cab\","
                     + "\"apikey\":{\"id\":\"10c2b437-3aa2-4a63-bd17-8e7c8c7f0def\",\"expires\":null,\"allowed_cidrs\":[]},"
-                    + "\"plan\":{\"key\":\"max\",\"tier\":\"max\"},\"usage\":{\"requests\":12,\"quota\":5000000,"
+                    + "\"plan\":{\"key\":\"max\",\"tier\":\"max\",\"name\":\"Max\"},\"usage\":{\"requests\":12,\"quota\":5000000,"
                     + "\"hard_limit\":null,\"window_start\":\"2026-10-01T00:00:00Z\",\"window_end\":\"2026-11-01T00:00:00Z\"}}");
 
     public static void main(String[] args) throws IOException {

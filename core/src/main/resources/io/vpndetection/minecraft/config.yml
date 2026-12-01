@@ -4,8 +4,8 @@
 
 # Your API key. Run /vpnd login to sign in and have it filled in for you, or paste one from
 # https://app.vpndetection.io. Without a key, vpn, tor, relay and countries work for a daily allowance
-# of lookups. Signed in, a server gets every check on each day's first lookups, then tor, relay and
-# countries alone until the next day; a paid plan answers them all on every login.
+# of lookups. Signed in, a server gets every check on each day's first lookups, and past them logins
+# aren't checked until the next day; a paid plan answers them all on every login.
 api-key: ""
 
 # What happens when a joining player's address is one of these:
@@ -63,7 +63,7 @@ messages:
   alert: "&8[&3VPNDetection&8] &f{player} &7joined from &f{ip}&7: &e{reason}"
   blocked: "&8[&3VPNDetection&8] &7Refused &f{player} &7from &f{ip}&7: &c{reason}"
 
-# When a lookup fails, because our API can't be reached or your allowance is spent: false lets the
+# When a lookup fails, because our API can't be reached or your lookups are used up: false lets the
 # player in, so an outage of ours never locks out your players; true refuses them.
 fail-closed: false
 

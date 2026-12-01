@@ -44,6 +44,11 @@ final class BungeePlatform implements Platform {
     }
 
     @Override
+    public void error(String message) {
+        plugin.getLogger().severe(message);
+    }
+
+    @Override
     public void notify(String permission, String text) {
         for (ProxiedPlayer player : ProxyServer.getInstance().getPlayers()) {
             if (player.hasPermission(permission)) {

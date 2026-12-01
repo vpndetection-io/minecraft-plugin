@@ -14,11 +14,11 @@ final class Answers {
             + "\"country_name\":\"\",\"timezone\":\"\",\"currency_code\":\"\",\"currency_name\":\"\","
             + "\"currency_symbol\":\"\",\"flag_emoji\":\"\",\"flag_unicode\":\"\"}";
     static final String ASN_M247 = "{\"asn\":9009,\"name\":\"M247 Europe SRL\",\"domain\":\"m247global.com\","
-            + "\"type\":\"hosting\",\"prefix\":\"146.70.116.0/24\"}";
+            + "\"type\":\"hosting\",\"prefix\":\"146.70.116.0/24\",\"country\":\"GB\",\"rpki_status\":\"valid\"}";
     static final String ASN_CLOUDFLARE = "{\"asn\":13335,\"name\":\"Cloudflare, Inc.\",\"domain\":\"cloudflare.com\","
-            + "\"type\":\"hosting\",\"prefix\":\"104.28.0.0/16\"}";
+            + "\"type\":\"hosting\",\"prefix\":\"104.28.0.0/16\",\"country\":\"US\",\"rpki_status\":\"valid\"}";
     static final String ASN_ISP = "{\"asn\":28573,\"name\":\"Claro NXT\",\"domain\":\"claro.com.br\","
-            + "\"type\":\"isp\",\"prefix\":\"177.0.0.0/14\"}";
+            + "\"type\":\"isp\",\"prefix\":\"177.0.0.0/14\",\"country\":\"BR\",\"rpki_status\":\"valid\"}";
 
     /** No key: the VPN, Tor and relay flags, where the address is and the network announcing it. */
     static String keyless(String ip, boolean vpn, boolean tor, String location, String asn) {
@@ -61,6 +61,7 @@ final class Answers {
     static String paid(String ip) {
         return "{\"ip\":\"" + ip + "\",\"is_vpn\":true,\"is_hosting\":true,\"is_relay\":false,\"is_tor\":false,"
                 + "\"is_cdn\":false,\"is_resproxy\":true,\"is_dcproxy\":false,\"is_mobproxy\":false,\"is_pubproxy\":false,"
+                + "\"is_bot\":false,\"bot\":{},"
                 + "\"vpn\":{\"provider\":\"nordvpn\",\"confidence\":\"high\",\"last_seen\":\"2026-10-20\"},"
                 + "\"hosting\":{\"provider\":\"ovh\",\"confidence\":\"high\",\"last_seen\":\"2026-10-20\"},"
                 + "\"relay\":{},\"tor\":{},\"cdn\":{},"
@@ -70,10 +71,17 @@ final class Answers {
                 + "\"location\":" + LOCATION_AT + ",\"asn\":" + ASN_M247 + "}";
     }
 
+    /** A paid plan: a Googlebot address, which Google vouches for. */
+    static String paidBot(String ip) {
+        return paidClean(ip, LOCATION_AT, ASN_ISP).replace("\"is_bot\":false,\"bot\":{}",
+                "\"is_bot\":true,\"bot\":{\"provider\":\"google\",\"provider_name\":\"Google\",\"verified\":true}");
+    }
+
     /** A paid plan, an ordinary home connection: every flag false, every detail empty. */
     static String paidClean(String ip, String location, String asn) {
         return "{\"ip\":\"" + ip + "\",\"is_vpn\":false,\"is_hosting\":false,\"is_relay\":false,\"is_tor\":false,"
                 + "\"is_cdn\":false,\"is_resproxy\":false,\"is_dcproxy\":false,\"is_mobproxy\":false,\"is_pubproxy\":false,"
+                + "\"is_bot\":false,\"bot\":{},"
                 + "\"vpn\":{},\"hosting\":{},\"relay\":{},\"tor\":{},\"cdn\":{},\"resproxy\":{},\"dcproxy\":{},"
                 + "\"mobproxy\":{},\"pubproxy\":{},\"location\":" + location + ",\"asn\":" + asn + "}";
     }

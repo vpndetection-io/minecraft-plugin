@@ -3,6 +3,7 @@ package io.vpndetection.minecraft;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
+import io.vpndetection.CappedAnswerException;
 import io.vpndetection.ErrorKind;
 import io.vpndetection.Result;
 import io.vpndetection.VPNDetection;
@@ -324,11 +325,16 @@ public final class Engine {
         String outcome = current.settings().failClosed ? "players are refused" : "players are let in unchecked";
         if (kind == ErrorKind.QUOTA_EXCEEDED) {
             if (spentTold.asMap().putIfAbsent(kind, Boolean.TRUE) == null) {
+                // With a key the API still answers with the basics, which the SDK raises rather than let a
+                // server run on without the checks it was set up for.
                 String message = current.apiKey() == null
                         ? "Lookups without an API key are used up for today, so " + outcome
                                 + " until 00:00 UTC. Run /vpnd login to sign in for a free key and keep checking."
+                        : error instanceof CappedAnswerException
+                        ? "Your organization's lookups with every field are used up, so " + outcome + " until they "
+                                + "reset, or until the cap is raised in Billing on a paid plan. /vpnd status says when."
                         : "Your lookup allowance is spent, so " + outcome + " until it renews. /vpnd status says when.";
-                platform.warn(message);
+                platform.error(message);
                 alerts.notice(Text.colorize("&c" + message));
             }
             return;
