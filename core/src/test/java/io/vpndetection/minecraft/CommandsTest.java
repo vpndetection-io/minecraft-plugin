@@ -161,8 +161,8 @@ class CommandsTest {
         assertEquals("Checks: vpn block, tor block, hosting block, proxy block, ispproxy allow, relay allow", said.get(1));
         assertEquals("Since the server started: 0 logins checked, 0 refused, 0 flagged, 0 bypassed, 0 lookups failed.",
                 said.get(2));
-        assertEquals("No API key, so proxies and hosting networks aren't checked, and VPNs on each day's first "
-                + "lookups alone. Run /vpnd login to sign in.",
+        assertEquals("No API key, so proxies and hosting networks aren't checked, and VPNs on only some "
+                + "lookups. Run /vpnd login to sign in.",
                 said.get(3));
     }
 

@@ -11,7 +11,7 @@ It checks each player's address as they join, and refuses or flags to your staff
 
 Download `VPNDetection-<version>.jar` from the [latest release](https://github.com/vpndetection-io/minecraft-plugin/releases/latest) and put it in your server's `plugins` folder, then restart. On a network, install it on the proxy alone: Velocity or BungeeCord sees each player once, before any server behind it does.
 
-The plugin needs no account to try. Without one it checks for Tor and privacy relays, and for VPNs on each day's first lookups. A free account's key keeps the VPN check, on your organization's monthly quota. Hosting networks and proxies need a paid plan. To sign in, run this from the console:
+The plugin needs no account to try. Without one it checks for Tor and privacy relays, and for VPNs on only some lookups. A free account's key keeps the VPN check, on your organization's quota. Hosting networks and proxies need a paid plan. To sign in, run this from the console:
 
 ```console
 /vpnd login
@@ -34,7 +34,7 @@ It runs on Java 17 or newer: Paper, Spigot, Purpur, Folia and other Bukkit serve
 | `ispproxy` | ISP proxies: proxy servers in a datacenter, on address space an internet service provider registers or announces, which look like home connections | a paid plan | `allow` |
 | `relay` | Privacy relays and company web gateways, like iCloud Private Relay | nothing | `allow` |
 
-A paid plan names the VPN, hosting or proxy provider in your messages. A privacy relay is judged by `relay` alone, even where it runs on a hosting network, so iCloud Private Relay and WARP users get in by default. A free key answers `vpn`, `tor` and `relay` on its organization's monthly quota. Past the quota, logins aren't checked until it resets, and the console logs it as an error. A check the answer doesn't carry is skipped, and the console says so once. The [pricing page](https://vpndetection.io/pricing) says what each plan answers.
+A paid plan names the VPN, hosting or proxy provider in your messages. A privacy relay is judged by `relay` alone, even where it runs on a hosting network, so iCloud Private Relay and WARP users get in by default. A free key answers `vpn`, `tor` and `relay` on its organization's quota. Past the quota, logins aren't checked until it resets, and the console logs it as an error. A check the answer doesn't carry is skipped, and the console says so once. The [pricing page](https://vpndetection.io/pricing) says what each plan answers.
 
 Countries need no key. List the two-letter codes to refuse in `countries.block`, or the only ones to let in in `countries.allow`:
 

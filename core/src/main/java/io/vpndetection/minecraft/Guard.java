@@ -136,7 +136,7 @@ final class Guard {
     private String needs(Check check) {
         if (check == Check.VPN) {
             return settings.apiKey == null
-                    ? "without a key it's answered on each day's first lookups alone (run /vpnd login for a free key)"
+                    ? "without a key it's answered on only some lookups (run /vpnd login for a free key)"
                     : "your key's answer doesn't carry it";
         }
         return settings.apiKey == null

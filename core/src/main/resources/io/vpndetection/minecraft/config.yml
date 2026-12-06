@@ -3,9 +3,9 @@
 # Guide: https://docs.vpndetection.io/integrations/minecraft
 
 # Your API key. Run /vpnd login to sign in and have it filled in for you, or paste one from
-# https://app.vpndetection.io. A free key answers vpn, tor and relay on your organization's monthly
-# quota, and past it logins aren't checked until it resets; hosting and the proxy checks need a paid
-# plan. Without a key, tor, relay and countries still work, and vpn on each day's first lookups.
+# https://app.vpndetection.io. A free key answers vpn, tor and relay on your organization's quota,
+# and past it logins aren't checked until it resets; hosting and the proxy checks need a paid plan.
+# Without a key, tor, relay and countries still work, and vpn on only some lookups.
 api-key: ""
 
 # What happens when a joining player's address is one of these:
