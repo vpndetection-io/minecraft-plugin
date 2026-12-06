@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.2.1 - 2026-12-06
+
+### Fixes
+
+- Words: the free plan's quota, with no period, and VPNs on some keyless lookups ([`cb23f6e`](https://github.com/vpndetection-io/minecraft-plugin/commit/cb23f6e2a48dba8d79062f0d5748f330c082a522))
+
 ## 1.2.0 - 2026-12-06
 
 ### Features
