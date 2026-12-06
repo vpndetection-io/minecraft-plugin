@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.2.0 - 2026-12-06
+
+### Features
+
+- Take SDK 7.1.0: an ispproxy check, and a free key's monthly quota ([`1e9c816`](https://github.com/vpndetection-io/minecraft-plugin/commit/1e9c8160a54bf737bf364933b45bdb332640f648))
+  - `ispproxy` is a check of its own for ISP proxies, proxy servers in a datacenter on address space an internet service provider registers or announces. It's `allow` by default and needs a paid plan, the `proxy` check leaves it alone, and `/vpnd check` lists it among the proxies.
+  - A free key answers `vpn`, `tor` and `relay` on its organization's monthly quota. Past it, logins aren't checked until it resets, and `/vpnd status` says when.
+
 ## 1.1.0 - 2026-12-01
 
 ### Features
