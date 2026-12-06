@@ -11,7 +11,7 @@ It checks each player's address as they join, and refuses or flags to your staff
 
 Download `VPNDetection-<version>.jar` from the [latest release](https://github.com/vpndetection-io/minecraft-plugin/releases/latest) and put it in your server's `plugins` folder, then restart. On a network, install it on the proxy alone: Velocity or BungeeCord sees each player once, before any server behind it does.
 
-The plugin needs no account to try. Without one it checks for VPNs, Tor and privacy relays, for a daily allowance of lookups. Hosting networks and proxies need a paid plan or a free key's full answers, which a server gets on each day's first lookups by signing in to a free account. To sign in, run this from the console:
+The plugin needs no account to try. Without one it checks for Tor and privacy relays, and for VPNs on each day's first lookups. A free account's key keeps the VPN check, on your organization's monthly quota. Hosting networks and proxies need a paid plan. To sign in, run this from the console:
 
 ```console
 /vpnd login
@@ -27,13 +27,14 @@ It runs on Java 17 or newer: Paper, Spigot, Purpur, Folia and other Bukkit serve
 
 | Check | Matches | Needs | Default |
 |---|---|---|---|
-| `vpn` | Commercial VPN servers | nothing | `block` |
+| `vpn` | Commercial VPN servers | a free key | `block` |
 | `tor` | Tor relays | nothing | `block` |
-| `hosting` | Datacenters and cloud providers | a paid plan or a free key's full answers | `block` |
-| `proxy` | Residential, datacenter, mobile and public proxies | a paid plan or a free key's full answers | `block` |
+| `hosting` | Datacenters and cloud providers | a paid plan | `block` |
+| `proxy` | Residential, datacenter, mobile and public proxies | a paid plan | `block` |
+| `ispproxy` | ISP proxies: proxy servers in a datacenter, on address space an internet service provider registers or announces, which look like home connections | a paid plan | `allow` |
 | `relay` | Privacy relays and company web gateways, like iCloud Private Relay | nothing | `allow` |
 
-A paid plan, or a free key's full answers, names the VPN, hosting or proxy provider in your messages. A privacy relay is judged by `relay` alone, even where it runs on a hosting network, so iCloud Private Relay and WARP users get in by default. A server signed in on the free plan gets every check on each day's first lookups. Past them, logins aren't checked until the next day, and the console logs it as an error. A check the answer doesn't carry is skipped, and the console says so once. The [pricing page](https://vpndetection.io/pricing) says what each plan answers.
+A paid plan names the VPN, hosting or proxy provider in your messages. A privacy relay is judged by `relay` alone, even where it runs on a hosting network, so iCloud Private Relay and WARP users get in by default. A free key answers `vpn`, `tor` and `relay` on its organization's monthly quota. Past the quota, logins aren't checked until it resets, and the console logs it as an error. A check the answer doesn't carry is skipped, and the console says so once. The [pricing page](https://vpndetection.io/pricing) says what each plan answers.
 
 Countries need no key. List the two-letter codes to refuse in `countries.block`, or the only ones to let in in `countries.allow`:
 
@@ -91,7 +92,7 @@ Players and addresses that are never checked live in `bypass.txt`, beside `confi
 
 ## When a lookup fails
 
-If our API can't be reached or your lookups are used up, the player is let in, so an outage of ours never locks out your players. That includes a key past its organization's lookups with every field, a free key's for the day or a paid plan's cap: logins aren't checked until they reset, and the console logs it as an error. Set `fail-closed: true` to refuse them instead. A login waits at most 2.5 seconds for its lookup. On a proxy the lookup starts as the player connects and runs while they sign in, so a login rarely waits on it at all.
+If our API can't be reached or your lookups are used up, the player is let in, so an outage of ours never locks out your players. That includes a key past its organization's quota: logins aren't checked until it resets, and the console logs it as an error. Set `fail-closed: true` to refuse them instead. A login waits at most 2.5 seconds for its lookup. On a proxy the lookup starts as the player connects and runs while they sign in, so a login rarely waits on it at all.
 
 ## What it sends
 

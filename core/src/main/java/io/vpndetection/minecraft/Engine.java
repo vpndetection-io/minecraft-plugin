@@ -3,7 +3,6 @@ package io.vpndetection.minecraft;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
-import io.vpndetection.CappedAnswerException;
 import io.vpndetection.ErrorKind;
 import io.vpndetection.Result;
 import io.vpndetection.VPNDetection;
@@ -273,12 +272,12 @@ public final class Engine {
                 + Runtime.version().feature() + ")";
     }
 
-    // Says on start, and when the key changes, whether the key works and how much of its allowance is
+    // Says on start, and when the key changes, whether the key works and how much of its quota is
     // left, so a wrong key is found before the first player is let in unchecked.
     private void checkKey(State current) {
         if (current.apiKey() == null) {
-            platform.info("No API key, so proxies and hosting networks aren't checked. Run /vpnd login to sign in "
-                    + "and try both; a paid plan checks them on every login.");
+            platform.info("No API key, so the VPN check answers on each day's first lookups alone. Run /vpnd login "
+                    + "for a free key, which keeps it; a paid plan checks proxies and hosting networks too.");
             return;
         }
         executor.execute(() -> {
@@ -325,15 +324,13 @@ public final class Engine {
         String outcome = current.settings().failClosed ? "players are refused" : "players are let in unchecked";
         if (kind == ErrorKind.QUOTA_EXCEEDED) {
             if (spentTold.asMap().putIfAbsent(kind, Boolean.TRUE) == null) {
-                // With a key the API still answers with the basics, which the SDK raises rather than let a
-                // server run on without the checks it was set up for.
+                // Past its quota a key is refused, or answered with the basics, which the SDK raises rather
+                // than let a server run on without the checks it was set up for.
                 String message = current.apiKey() == null
                         ? "Lookups without an API key are used up for today, so " + outcome
                                 + " until 00:00 UTC. Run /vpnd login to sign in for a free key and keep checking."
-                        : error instanceof CappedAnswerException
-                        ? "Your organization's lookups with every field are used up, so " + outcome + " until they "
-                                + "reset, or until the cap is raised in Billing on a paid plan. /vpnd status says when."
-                        : "Your lookup allowance is spent, so " + outcome + " until it renews. /vpnd status says when.";
+                        : "Your organization's quota is used up, so " + outcome + " until it resets. /vpnd status "
+                                + "says when.";
                 platform.error(message);
                 alerts.notice(Text.colorize("&c" + message));
             }

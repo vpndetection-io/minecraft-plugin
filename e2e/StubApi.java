@@ -21,8 +21,8 @@ public final class StubApi {
             + "\"country_name\":\"%s\",\"timezone\":\"\",\"currency_code\":\"\",\"currency_name\":\"\","
             + "\"currency_symbol\":\"\",\"flag_emoji\":\"\",\"flag_unicode\":\"\"}";
     private static final String ASN = "{\"asn\":%d,\"name\":\"%s\",\"domain\":\"\",\"type\":\"%s\",\"prefix\":\"%s\",\"country\":\"%s\",\"rpki_status\":\"valid\"}";
-    private static final String EMPTY = "\"is_cdn\":false,\"is_dcproxy\":false,\"is_mobproxy\":false,\"is_pubproxy\":false,"
-            + "\"is_relay\":false,\"is_tor\":false,\"cdn\":{},\"dcproxy\":{},\"mobproxy\":{},\"pubproxy\":{},\"relay\":{},\"tor\":{}";
+    private static final String EMPTY = "\"is_cdn\":false,\"is_dcproxy\":false,\"is_ispproxy\":false,\"is_mobproxy\":false,\"is_pubproxy\":false,"
+            + "\"is_relay\":false,\"is_tor\":false,\"cdn\":{},\"dcproxy\":{},\"ispproxy\":{},\"mobproxy\":{},\"pubproxy\":{},\"relay\":{},\"tor\":{}";
 
     private static final Map<String, String> ANSWERS = Map.of(
             // A NordVPN exit in an OVH range, also seen in a residential proxy pool.

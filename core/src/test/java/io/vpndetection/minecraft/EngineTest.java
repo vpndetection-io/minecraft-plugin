@@ -23,13 +23,13 @@ class EngineTest {
             + "\"apikey\":{\"id\":\"10c2b437-3aa2-4a63-bd17-8e7c8c7f0def\",\"expires\":null,\"allowed_cidrs\":[]},"
             + "\"plan\":{\"key\":\"starter\",\"name\":\"Starter\",\"tier\":\"starter\"},\"usage\":{\"requests\":545,\"quota\":250000,"
             + "\"hard_limit\":null,\"window_start\":\"2026-10-01T00:00:00Z\",\"window_end\":\"2026-11-01T00:00:00Z\"}}";
-    // An organization on the free plan: its usage counts the UTC day's lookups with every field, against its
-    // limit, to the next midnight (the API's figures, whatever they are).
+    // An organization on the free plan: its usage counts the month's lookups against its quota, to the
+    // reset (the API's figures, whatever they are).
     private static final String FREE_PLAN_ENTITLEMENT = "{\"org_id\":\"f32191d0-ef02-450e-a505-eb5814c35cab\","
             + "\"apikey\":{\"id\":\"10c2b437-3aa2-4a63-bd17-8e7c8c7f0def\",\"expires\":null,\"allowed_cidrs\":[]},"
             + "\"plan\":{\"key\":\"free\",\"name\":\"Free\",\"tier\":\"free\"},\"usage\":{\"requests\":45,"
-            + "\"quota\":100,\"hard_limit\":null,\"window_start\":\"2026-11-28T00:00:00Z\","
-            + "\"window_end\":\"2026-11-29T00:00:00Z\"}}";
+            + "\"quota\":100,\"hard_limit\":100,\"window_start\":\"2026-12-04T00:00:00Z\","
+            + "\"window_end\":\"2027-01-04T00:00:00Z\"}}";
     // An organization on one of the Data plan's quotas, whose key (data_4) is never what a player reads.
     private static final String DATA_ENTITLEMENT = ENTITLEMENT.replace("{\"key\":\"starter\",\"name\":\"Starter\",\"tier\":\"starter\"}",
             "{\"key\":\"data_4\",\"name\":\"Data\",\"tier\":\"max\"}");
@@ -123,7 +123,7 @@ class EngineTest {
         for (int i = 0; i < 3; i++) {
             assertFalse(engine.login("Steve", UUID.randomUUID(), InetAddress.getByName(VPN_IP)).isBlocked());
         }
-        assertEquals(1, platform.notified.stream().filter(n -> n.contains("allowance is spent")).count(),
+        assertEquals(1, platform.notified.stream().filter(n -> n.contains("quota is used up")).count(),
                 platform.notified.toString());
     }
 
@@ -168,24 +168,24 @@ class EngineTest {
     }
 
     @Test
-    void aKeyOnTheFreePlanCountsTodaysLookupsWithEveryFieldToTheReset() throws Exception {
+    void aKeyOnTheFreePlanCountsItsQuotaToTheReset() throws Exception {
         api.answer("/api/v1/entitlement", FREE_PLAN_ENTITLEMENT);
         Files.createDirectories(dir);
         Files.writeString(dir.resolve("config.yml"), "api-key: \"vd_test_0123456789abcdef\"\n");
         enable();
-        assertEquals("Signed in with vd_t...cdef from config.yml: Free plan, 45 of 100 lookups with every field "
-                + "today, resetting at 00:00 UTC.", waitFor(platform.infos, "Signed in"));
+        assertEquals("Signed in with vd_t...cdef from config.yml: Free plan, 45 of 100 lookups used, renewing "
+                + "2027-01-04.", waitFor(platform.infos, "Signed in"));
     }
 
-    // Past them the API answers the basics, which the SDK raises as a failed lookup.
+    // Past it the API refuses each lookup, which the SDK raises as a failed lookup.
     @Test
-    void aFreeKeyPastTodaysLookupsWithEveryFieldLeavesLoginsUncheckedUntilTheReset() throws Exception {
+    void aFreeKeyPastItsQuotaLeavesLoginsUncheckedUntilTheReset() throws Exception {
         api.answer("/api/v1/entitlement", FREE_PLAN_ENTITLEMENT.replace("\"requests\":45", "\"requests\":100"));
         Files.createDirectories(dir);
         Files.writeString(dir.resolve("config.yml"), "api-key: \"vd_test_0123456789abcdef\"\n");
         enable();
-        assertEquals("Signed in with vd_t...cdef from config.yml: Free plan, today's lookups with every field are "
-                + "used, so logins aren't checked until 00:00 UTC.",
+        assertEquals("Signed in with vd_t...cdef from config.yml: Free plan, your organization's quota is used, so "
+                + "logins aren't checked until 2027-01-04.",
                 waitFor(platform.infos, "Signed in"));
     }
 
@@ -251,8 +251,8 @@ class EngineTest {
         assertTrue(first.error().isPresent());
         engine.login("Alex", UUID.randomUUID(), InetAddress.getByName(VPN_IP));
         assertEquals(1, platform.errors.size(), platform.errors.toString());
-        assertTrue(platform.errors.get(0).startsWith("Your organization's lookups with every field are used up, so "
-                + "players are let in unchecked until they reset"), platform.errors.get(0));
+        assertTrue(platform.errors.get(0).startsWith("Your organization's quota is used up, so players are let in "
+                + "unchecked until it resets"), platform.errors.get(0));
         assertFalse(platform.warnings.stream().anyMatch(w -> w.contains("used up")), platform.warnings.toString());
     }
 

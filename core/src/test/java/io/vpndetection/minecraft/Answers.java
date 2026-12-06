@@ -37,10 +37,10 @@ final class Answers {
     /** A paid plan: the same WARP exit, which answers is_hosting as well as is_relay. */
     static String paidRelay(String ip) {
         return "{\"ip\":\"" + ip + "\",\"is_vpn\":false,\"is_hosting\":true,\"is_relay\":true,\"is_tor\":false,"
-                + "\"is_cdn\":false,\"is_resproxy\":false,\"is_dcproxy\":false,\"is_mobproxy\":false,\"is_pubproxy\":false,"
+                + "\"is_cdn\":false,\"is_resproxy\":false,\"is_dcproxy\":false,\"is_ispproxy\":false,\"is_mobproxy\":false,\"is_pubproxy\":false,"
                 + "\"vpn\":{},\"hosting\":{\"provider\":\"cloudflare\",\"confidence\":\"high\",\"last_seen\":\"2026-11-13\"},"
                 + "\"relay\":{\"provider\":\"cloudflare_warp\",\"confidence\":\"high\",\"last_seen\":\"2026-11-13\"},"
-                + "\"tor\":{},\"cdn\":{},\"resproxy\":{},\"dcproxy\":{},\"mobproxy\":{},\"pubproxy\":{},"
+                + "\"tor\":{},\"cdn\":{},\"resproxy\":{},\"dcproxy\":{},\"ispproxy\":{},\"mobproxy\":{},\"pubproxy\":{},"
                 + "\"location\":" + LOCATION_AT + ",\"asn\":" + ASN_CLOUDFLARE + "}";
     }
 
@@ -60,15 +60,22 @@ final class Answers {
     /** A paid plan: every member, here a NordVPN exit in an OVH range also seen in a residential pool. */
     static String paid(String ip) {
         return "{\"ip\":\"" + ip + "\",\"is_vpn\":true,\"is_hosting\":true,\"is_relay\":false,\"is_tor\":false,"
-                + "\"is_cdn\":false,\"is_resproxy\":true,\"is_dcproxy\":false,\"is_mobproxy\":false,\"is_pubproxy\":false,"
+                + "\"is_cdn\":false,\"is_resproxy\":true,\"is_dcproxy\":false,\"is_ispproxy\":false,\"is_mobproxy\":false,\"is_pubproxy\":false,"
                 + "\"is_bot\":false,\"bot\":{},"
                 + "\"vpn\":{\"provider\":\"nordvpn\",\"confidence\":\"high\",\"last_seen\":\"2026-10-20\"},"
                 + "\"hosting\":{\"provider\":\"ovh\",\"confidence\":\"high\",\"last_seen\":\"2026-10-20\"},"
                 + "\"relay\":{},\"tor\":{},\"cdn\":{},"
                 + "\"resproxy\":{\"provider\":\"brightdata\",\"first_seen\":\"2026-08-01\",\"last_seen\":\"2026-10-20\","
                 + "\"hits\":7,\"hits_days_pct\":42,\"providers_num\":2},"
-                + "\"dcproxy\":{},\"mobproxy\":{},\"pubproxy\":{},"
+                + "\"dcproxy\":{},\"ispproxy\":{},\"mobproxy\":{},\"pubproxy\":{},"
                 + "\"location\":" + LOCATION_AT + ",\"asn\":" + ASN_M247 + "}";
+    }
+
+    /** A paid plan: an ISP proxy, a proxy server in a datacenter on an ISP's address space. */
+    static String ispProxy(String ip) {
+        return paidClean(ip, LOCATION_AT, ASN_ISP).replace("\"is_ispproxy\":false", "\"is_ispproxy\":true")
+                .replace("\"ispproxy\":{}", "\"ispproxy\":{\"provider\":\"example\",\"provider_name\":\"Example\","
+                        + "\"confidence\":\"high\",\"first_seen\":\"2026-11-20\",\"last_seen\":\"2026-12-04\"}");
     }
 
     /** A paid plan: a Googlebot address, which Google vouches for. */
@@ -80,9 +87,9 @@ final class Answers {
     /** A paid plan, an ordinary home connection: every flag false, every detail empty. */
     static String paidClean(String ip, String location, String asn) {
         return "{\"ip\":\"" + ip + "\",\"is_vpn\":false,\"is_hosting\":false,\"is_relay\":false,\"is_tor\":false,"
-                + "\"is_cdn\":false,\"is_resproxy\":false,\"is_dcproxy\":false,\"is_mobproxy\":false,\"is_pubproxy\":false,"
+                + "\"is_cdn\":false,\"is_resproxy\":false,\"is_dcproxy\":false,\"is_ispproxy\":false,\"is_mobproxy\":false,\"is_pubproxy\":false,"
                 + "\"is_bot\":false,\"bot\":{},"
-                + "\"vpn\":{},\"hosting\":{},\"relay\":{},\"tor\":{},\"cdn\":{},\"resproxy\":{},\"dcproxy\":{},"
+                + "\"vpn\":{},\"hosting\":{},\"relay\":{},\"tor\":{},\"cdn\":{},\"resproxy\":{},\"dcproxy\":{},\"ispproxy\":{},"
                 + "\"mobproxy\":{},\"pubproxy\":{},\"location\":" + location + ",\"asn\":" + asn + "}";
     }
 }

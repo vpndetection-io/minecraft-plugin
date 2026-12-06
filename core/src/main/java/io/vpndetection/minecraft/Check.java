@@ -2,6 +2,7 @@ package io.vpndetection.minecraft;
 
 import io.vpndetection.Result;
 import io.vpndetection.model.ClassDetail;
+import io.vpndetection.model.IspproxyDetail;
 import io.vpndetection.model.ProxyDetail;
 import io.vpndetection.model.VpnDetail;
 
@@ -42,7 +43,7 @@ public enum Check {
         }
     },
     HOSTING {
-        // A paid plan's, or a free key's full answers: the network's type is a paid answer's too, so an
+        // A paid plan's: the network's type is a paid answer's too, so an
         // answer without is_hosting has nothing to judge hosting by. A privacy relay is judged by the
         // relay check alone: iCloud Private Relay, WARP and the company gateways run on hosting
         // networks, and most of their addresses answer is_hosting too.
@@ -78,6 +79,22 @@ public enum Check {
                 return Optional.of(named("mobile proxy", result.mobproxy().map(ProxyDetail::getProvider)));
             }
             return result.isPubproxy().orElse(false) ? Optional.of("public proxy") : Optional.empty();
+        }
+    },
+    ISPPROXY {
+        // A check of its own, off by default: an ISP proxy sits on address space an internet service
+        // provider registers, so a server may want it flagged rather than refused. A paid plan's.
+        @Override
+        boolean served(Result result) {
+            return result.isIspproxy().isPresent();
+        }
+
+        @Override
+        Optional<String> match(Result result) {
+            if (!result.isIspproxy().orElse(false)) {
+                return Optional.empty();
+            }
+            return Optional.of(named("ISP proxy", result.ispproxy().map(IspproxyDetail::getProvider)));
         }
     },
     RELAY {

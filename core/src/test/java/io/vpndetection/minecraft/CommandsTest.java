@@ -110,8 +110,8 @@ class CommandsTest {
         api.answer("/1.2.3.4", Answers.capped(Answers.keyless("1.2.3.4", false), true));
         run("check", "1.2.3.4");
         waitForLines(5);
-        assertEquals("Your organization's lookups with every field are used up, so this answer has the basics, "
-                + "and logins aren't checked until they reset.", said.get(1));
+        assertEquals("Your organization's quota is used up, so this answer has the basics, and logins aren't "
+                + "checked until it resets.", said.get(1));
         assertEquals("A login gets: let in unchecked, as the lookup failed", said.get(4));
     }
 
@@ -158,10 +158,11 @@ class CommandsTest {
     void statusWithNoKeySaysHowToSignIn() {
         run("status");
         assertTrue(said.get(0).startsWith("VPNDetection " + engine.version() + " on Fake 1.0"), said.toString());
-        assertEquals("Checks: vpn block, tor block, hosting block, proxy block, relay allow", said.get(1));
+        assertEquals("Checks: vpn block, tor block, hosting block, proxy block, ispproxy allow, relay allow", said.get(1));
         assertEquals("Since the server started: 0 logins checked, 0 refused, 0 flagged, 0 bypassed, 0 lookups failed.",
                 said.get(2));
-        assertEquals("No API key, so proxies and hosting networks aren't checked. Run /vpnd login to sign in.",
+        assertEquals("No API key, so proxies and hosting networks aren't checked, and VPNs on each day's first "
+                + "lookups alone. Run /vpnd login to sign in.",
                 said.get(3));
     }
 
@@ -170,7 +171,7 @@ class CommandsTest {
         Files.writeString(dir.resolve("config.yml"), "checks: {vpn: allert}\n");
         run("reload");
         assertEquals("Read config.yml and bypass.txt again. Checks: vpn block, tor block, hosting block, "
-                + "proxy block, relay allow", said.get(0));
+                + "proxy block, ispproxy allow, relay allow", said.get(0));
         assertEquals("checks.vpn is 'allert', not block, alert or allow", said.get(1));
     }
 

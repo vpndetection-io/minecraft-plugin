@@ -82,8 +82,8 @@ class GuardTest {
         api.answer("/" + ip, Answers.keyless(ip, false, false, Answers.LOCATION_AT, Answers.ASN_M247));
         Verdict verdict = check(guard("checks: {vpn: block, hosting: alert, proxy: allow}", ""), ip);
         assertEquals(Action.ALLOW, verdict.action());
-        assertEquals(List.of("checks.hosting is alert, but it needs a paid plan or a free key's full answers "
-                + "(run /vpnd login to get a key), so it never matches."), warnings);
+        assertEquals(List.of("checks.hosting is alert, but it needs a paid plan (run /vpnd login to sign in), so it "
+                + "never matches."), warnings);
     }
 
     @Test
@@ -122,6 +122,15 @@ class GuardTest {
         Verdict verdict = check(guard("checks: {vpn: alert, hosting: block, proxy: block}", ""), VPN_IP);
         assertEquals(Action.BLOCK, verdict.action());
         assertEquals(List.of("hosting (ovh)", "residential proxy (brightdata)"), verdict.reasons());
+    }
+
+    @Test
+    void anIspProxyIsACheckOfItsOwnThatTheProxyCheckLeavesAlone() throws Exception {
+        api.answer("/" + VPN_IP, Answers.ispProxy(VPN_IP));
+        assertEquals(Action.ALLOW, check(guard("checks: {proxy: block}", ""), VPN_IP).action());
+        Verdict verdict = check(guard("checks: {ispproxy: block}", ""), VPN_IP);
+        assertEquals(Action.BLOCK, verdict.action());
+        assertEquals(List.of("ISP proxy (example)"), verdict.reasons());
     }
 
     @Test

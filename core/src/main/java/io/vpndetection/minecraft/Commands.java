@@ -9,6 +9,7 @@ import io.vpndetection.model.ClassDetail;
 import io.vpndetection.model.Entitlement;
 import io.vpndetection.model.EntitlementPlan;
 import io.vpndetection.model.EntitlementUsage;
+import io.vpndetection.model.IspproxyDetail;
 import io.vpndetection.model.Location;
 import io.vpndetection.model.ProxyDetail;
 import io.vpndetection.model.VpnDetail;
@@ -17,7 +18,6 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -125,8 +125,8 @@ public final class Commands {
                 return;
             }
             if (capped != null) {
-                say(sender, "&cYour organization's lookups with every field are used up, so this answer has the "
-                        + "basics, and logins aren't checked until they reset.");
+                say(sender, "&cYour organization's quota is used up, so this answer has the basics, and logins "
+                        + "aren't checked until it resets.");
             }
             say(sender, flags(result));
             say(sender, where(result));
@@ -145,8 +145,8 @@ public final class Commands {
                 + engine.refused.get() + " &7refused, &f" + engine.flagged.get() + " &7flagged, &f"
                 + engine.bypassed.get() + " &7bypassed, &f" + engine.failed.get() + " &7lookups failed.");
         if (state.apiKey() == null) {
-            say(sender, "&7No API key, so proxies and hosting networks aren't checked. Run &f/vpnd login &7to sign "
-                    + "in.");
+            say(sender, "&7No API key, so proxies and hosting networks aren't checked, and VPNs on each day's first "
+                    + "lookups alone. Run &f/vpnd login &7to sign in.");
             return;
         }
         engine.executor().execute(() -> {
@@ -226,13 +226,11 @@ public final class Commands {
 
     /** The plan an organization with no subscription is on. */
     static final String FREE_PLAN = "free";
-    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
 
     /**
-     * A plan and what is left of it, {@code <plan> plan, <used> of <quota> lookups used, renewing <date>}. The
-     * free plan's usage counts the UTC day's lookups with every field, until its window ends: {@code Free plan,
-     * <used> of <limit> lookups with every field today, resetting at <time> UTC}, and once they are used, the
-     * that logins aren't checked until then. No figure is written here: each is the API's. The plan is named
+     * A plan and what is left of it, {@code <plan> plan, <used> of <quota> lookups used, renewing <date>}. On
+     * the free plan, whose quota is a hard limit, a used quota reads {@code Free plan, your organization's quota
+     * is used, so logins aren't checked until <date>}. No figure is written here: each is the API's. The plan is named
      * as the API names it, so a renamed plan, or the Data plan sold at several quotas, reads right with no
      * update: a key is only compared, never shown.
      */
@@ -241,15 +239,10 @@ public final class Commands {
         String key = p == null ? null : p.getKey();
         String plan = p == null || p.getName() == null || p.getName().isBlank() ? "your" : p.getName();
         EntitlementUsage day = entitlement.getUsage();
-        if (FREE_PLAN.equals(key) && day != null && day.getRequests() != null && day.getQuota() != null) {
-            String reset = day.getWindowEnd() == null ? ""
-                    : day.getWindowEnd().withOffsetSameInstant(ZoneOffset.UTC).format(CLOCK) + " UTC";
-            if (day.getQuota() > 0 && day.getRequests() >= day.getQuota()) {
-                return plan + " plan, today's lookups with every field are used, so logins aren't checked"
-                        + (reset.isEmpty() ? "" : " until " + reset);
-            }
-            return String.format(Locale.ROOT, "%s plan, %,d of %,d lookups with every field today", plan,
-                    day.getRequests(), day.getQuota()) + (reset.isEmpty() ? "" : ", resetting at " + reset);
+        if (FREE_PLAN.equals(key) && day != null && day.getRequests() != null && day.getQuota() != null
+                && day.getQuota() > 0 && day.getRequests() >= day.getQuota()) {
+            return plan + " plan, your organization's quota is used, so logins aren't checked"
+                    + (day.getWindowEnd() == null ? "" : " until " + day.getWindowEnd().toLocalDate());
         }
         StringBuilder out = new StringBuilder(plan + " plan");
         if (entitlement.getUsage() != null) {
@@ -307,6 +300,7 @@ public final class Commands {
         proxy(kinds, "datacenter", r.isDcproxy(), r.dcproxy().map(ProxyDetail::getProvider));
         proxy(kinds, "mobile", r.isMobproxy(), r.mobproxy().map(ProxyDetail::getProvider));
         proxy(kinds, "public", r.isPubproxy(), Optional.empty());
+        proxy(kinds, "ISP", r.isIspproxy(), r.ispproxy().map(IspproxyDetail::getProvider));
         return kinds.isEmpty() ? "&fno" : "&c" + String.join(", ", kinds);
     }
 

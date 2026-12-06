@@ -134,9 +134,14 @@ final class Guard {
 
     // Why a check's answer is missing, as config.yml's comments put it.
     private String needs(Check check) {
+        if (check == Check.VPN) {
+            return settings.apiKey == null
+                    ? "without a key it's answered on each day's first lookups alone (run /vpnd login for a free key)"
+                    : "your key's answer doesn't carry it";
+        }
         return settings.apiKey == null
-                ? "it needs a paid plan or a free key's full answers (run /vpnd login to get a key)"
-                : "your key's answer doesn't carry it, and it needs a paid plan or a free key's full answers";
+                ? "it needs a paid plan (run /vpnd login to sign in)"
+                : "your key's answer doesn't carry it, and it needs a paid plan";
     }
 
     /** The reasons for each action seen, to report the strongest action's. */

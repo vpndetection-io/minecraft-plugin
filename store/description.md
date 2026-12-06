@@ -22,9 +22,8 @@
 
 ## 🎁 Free to start
 
-- No account: VPNs, Tor, privacy relays and countries
-- Free account, signed in with `/vpnd login`: try every check, hosting networks and proxies included
-- Paid plan: every check on every join, with the provider named in your messages
+- Free key, signed in with `/vpnd login`: VPNs, Tor, privacy relays and countries, on your plan's monthly quota
+- Data plan: hosting networks and proxies too, with the provider named in your messages, at the volume your server needs: https://vpndetection.io/pricing
 
 ## 🚀 Built for busy servers
 
