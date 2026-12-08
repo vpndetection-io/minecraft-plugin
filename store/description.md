@@ -22,7 +22,7 @@
 
 ## 🎁 Free to start
 
-- Free key, signed in with `/vpnd login`: VPNs, Tor, privacy relays and countries, on your plan's monthly quota
+- Free key, signed in with `/vpnd login`: VPNs, Tor, privacy relays and countries, on your organization's quota
 - Data plan: hosting networks and proxies too, with the provider named in your messages, at the volume your server needs: https://vpndetection.io/pricing
 
 ## 🚀 Built for busy servers
