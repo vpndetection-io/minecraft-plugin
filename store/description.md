@@ -9,7 +9,7 @@
 ## ⚡ Up in a minute
 
 1. Put the jar in your server's `plugins` folder and restart
-2. VPNs and Tor are blocked from the first join, with no account
+2. It starts checking each player who joins, with no account
 3. On a network, install it on the proxy alone: Velocity or BungeeCord sees each player once
 
 ## 🔧 You decide what happens
