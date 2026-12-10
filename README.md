@@ -9,7 +9,7 @@ It checks each player's address as they join, and refuses or flags to your staff
 
 ## Getting Started
 
-Download `VPNDetection-<version>.jar` from the [latest release](https://github.com/vpndetection-io/minecraft-plugin/releases/latest), [Hangar](https://hangar.papermc.io/VPNDetection/VPNDetection) or [SpigotMC](https://www.spigotmc.org/resources/vpndetection.141359/) and put it in your server's `plugins` folder, then restart. On a network, install it on the proxy alone: Velocity or BungeeCord sees each player once, before any server behind it does.
+Download `VPNDetection-<version>.jar` from the [latest release](https://github.com/vpndetection-io/minecraft-plugin/releases/latest) or [SpigotMC](https://www.spigotmc.org/resources/vpndetection.141359/) and put it in your server's `plugins` folder, then restart. On a network, install it on the proxy alone: Velocity or BungeeCord sees each player once, before any server behind it does.
 
 The plugin needs no account to try. Without one it checks for Tor and privacy relays, and for VPNs on only some lookups. A free account's key keeps the VPN check, on your organization's quota. Hosting networks and proxies need a paid plan. To sign in, run this from the console:
 
