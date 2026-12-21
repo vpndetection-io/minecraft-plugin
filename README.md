@@ -1,9 +1,9 @@
-# [<img src="https://s3.vpndetection.io/vpndetection-public/brand/mark.svg" alt="VPNDetection" height="28"/>](https://vpndetection.io/) VPNDetection Minecraft Plugin
+# [<img src="https://s3.vpndetection.io/vpndetection-public/brand/mark.svg" alt="VPNDetection" height="28"/>](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin) VPNDetection Minecraft Plugin
 
 [![version](https://img.shields.io/github/v/release/vpndetection-io/minecraft-plugin)](CHANGELOG.md)
 [![license](https://img.shields.io/github/license/vpndetection-io/minecraft-plugin)](LICENSE)
 
-The official [VPNDetection](https://vpndetection.io) plugin for Minecraft servers.
+The official [VPNDetection](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin) plugin for Minecraft servers.
 
 It checks each player's address as they join, and refuses or flags to your staff the ones who come through a VPN, a proxy, Tor or a hosting network. That keeps banned players from coming back on a new address and bots from flooding in from rented servers. One jar runs on Paper, Spigot, Folia, Velocity and BungeeCord.
 
@@ -34,7 +34,7 @@ It runs on Java 17 or newer: Paper, Spigot, Purpur, Folia and other Bukkit serve
 | `ispproxy` | ISP proxies: proxy servers in a datacenter, on address space an internet service provider registers or announces, which look like home connections | a paid plan | `allow` |
 | `relay` | Privacy relays and company web gateways, like iCloud Private Relay | nothing | `allow` |
 
-A paid plan names the VPN, hosting or proxy provider in your messages. A privacy relay is judged by `relay` alone, even where it runs on a hosting network, so iCloud Private Relay and WARP users get in by default. A free key answers `vpn`, `tor` and `relay` on its organization's quota. Past the quota, logins aren't checked until it resets, and the console logs it as an error. A check the answer doesn't carry is skipped, and the console says so once. The [pricing page](https://vpndetection.io/pricing) says what each plan answers.
+A paid plan names the VPN, hosting or proxy provider in your messages. A privacy relay is judged by `relay` alone, even where it runs on a hosting network, so iCloud Private Relay and WARP users get in by default. A free key answers `vpn`, `tor` and `relay` on its organization's quota. Past the quota, logins aren't checked until it resets, and the console logs it as an error. A check the answer doesn't carry is skipped, and the console says so once. The [pricing page](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin) says what each plan answers.
 
 Countries need no key. List the two-letter codes to refuse in `countries.block`, or the only ones to let in in `countries.allow`:
 
@@ -69,7 +69,7 @@ rules:
         asn: 9009
 ```
 
-The fields are those of a [lookup](https://docs.vpndetection.io/api/lookup/lookupIp), under the same names. A field set to `false` is ignored, so a rule says what to act on, never what to let through. A rule naming a field your plan doesn't answer never matches, and the console says so once.
+The fields are those of a [lookup](https://docs.vpndetection.io/api/lookup/lookupIp?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin), under the same names. A field set to `false` is ignored, so a rule says what to act on, never what to let through. A rule naming a field your plan doesn't answer never matches, and the console says so once.
 
 ## Commands
 
@@ -96,7 +96,7 @@ If our API can't be reached or your lookups are used up, the player is let in, s
 
 ## What it sends
 
-For each player who joins, the plugin sends their address to `api.vpndetection.io` and nothing else about them: no name, no UUID. Each answer is kept in memory for `cache-minutes`, an hour by default, so a player who rejoins costs no second lookup, and players joining together from one address share one. Requests name the plugin, its version and the server software in their `User-Agent`. With a key, each lookup counts against that key's plan as any API call does. Our privacy policy is at https://vpndetection.io/privacy, and questions go to support@vpndetection.io.
+For each player who joins, the plugin sends their address to `api.vpndetection.io` and nothing else about them: no name, no UUID. Each answer is kept in memory for `cache-minutes`, an hour by default, so a player who rejoins costs no second lookup, and players joining together from one address share one. Requests name the plugin, its version and the server software in their `User-Agent`. With a key, each lookup counts against that key's plan as any API call does. Our privacy policy is at [vpndetection.io/privacy](https://vpndetection.io/privacy?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin), and questions go to support@vpndetection.io.
 
 ## Building
 
@@ -114,7 +114,7 @@ There are official VPNDetection client libraries available for many languages in
 
 VPN Detection API: Accurate anonymity detection identifying VPNs, residential proxies, hosting servers, Tor nodes, CDNs, relays and more.
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.vpndetection.io/vpndetection-public/brand/logo-dark.svg"><img src="https://s3.vpndetection.io/vpndetection-public/brand/logo.svg" alt="VPNDetection" height="40"/></picture>](https://vpndetection.io/)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.vpndetection.io/vpndetection-public/brand/logo-dark.svg"><img src="https://s3.vpndetection.io/vpndetection-public/brand/logo.svg" alt="VPNDetection" height="40"/></picture>](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin)
 
 ## License
 
