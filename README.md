@@ -3,108 +3,107 @@
 [![version](https://img.shields.io/github/v/release/vpndetection-io/minecraft-plugin)](CHANGELOG.md)
 [![license](https://img.shields.io/github/license/vpndetection-io/minecraft-plugin)](LICENSE)
 
-The official [VPNDetection](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin) plugin for Minecraft servers.
-
-It checks each player's address as they join, and refuses or flags to your staff the ones who come through a VPN, a proxy, Tor or a hosting network. That keeps banned players from coming back on a new address and bots from flooding in from rented servers. One jar runs on Paper, Spigot, Folia, Velocity and BungeeCord.
+Keep banned players from coming back through a VPN: one jar that checks each address on join, for Paper, Spigot, Velocity and BungeeCord. It's the official [VPNDetection](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin) plugin, and it can turn away Tor, proxies and rented servers full of bots as well, or let a player in and tell your staff.
 
 ## Getting Started
 
-Download `VPNDetection-<version>.jar` from the [latest release](https://github.com/vpndetection-io/minecraft-plugin/releases/latest) or [SpigotMC](https://www.spigotmc.org/resources/vpndetection.141359/) and put it in your server's `plugins` folder, then restart. On a network, install it on the proxy alone: Velocity or BungeeCord sees each player once, before any server behind it does.
+1. Put `VPNDetection-<version>.jar` from the [latest release](https://github.com/vpndetection-io/minecraft-plugin/releases/latest) or [SpigotMC](https://www.spigotmc.org/resources/vpndetection.141359/) in your server's `plugins` folder and restart. If you run a network, only Velocity or BungeeCord gets the jar. It meets each player once, while a server behind it may see nothing but the proxy's own address.
+2. Type `vpnd login` in the console, without a slash, and open the link it prints. Log in there, or open a free account, and choose an API key. The plugin saves it and uses it at once.
 
-The plugin needs no account to try. Without one it checks for Tor and privacy relays, and for VPNs on only some lookups. A free account's key keeps the VPN check, on your organization's quota. Hosting networks and proxies need a paid plan. To sign in, run this from the console:
+That key recognizes VPNs, Tor and privacy relays. Without one the plugin runs too, but checks only some of the players for a VPN. When the player you banned yesterday comes back through NordVPN, they are turned away and the console says so:
 
-```console
-/vpnd login
+```text
+[VPNDetection] Refused Kestrel from 195.206.183.235: VPN
 ```
 
-It prints a link and a code. Open the link, sign in or create a free account, and pick an API key: the plugin saves the key in `config.yml` and starts using it at once. To paste a key instead, put it in `config.yml`'s `api-key` and run `/vpnd reload`, or set the `VPNDETECTION_API_KEY` environment variable.
+The server needs Java 17 or newer. The jar also runs on Purpur, Folia and other forks of Bukkit, on forks of BungeeCord, and on Velocity from 3.4. A key can also go into `api-key` in `config.yml` by hand, or into the environment as `VPNDETECTION_API_KEY`.
 
-It runs on Java 17 or newer: Paper, Spigot, Purpur, Folia and other Bukkit servers, Velocity 3.4 and later, and BungeeCord and its forks.
+## Tell the player why, and let your regulars by
 
-## What it checks
+Somebody who is refused reads "You can't join from this connection: VPN. Turn off your VPN or proxy and join again." That is `messages.kick`. Add your Discord or a mail address to it, because sooner or later it stops somebody who plays from a dorm that only works with a VPN. For a player like that:
 
-`config.yml` sets what happens to a player whose address is each of these: `block` refuses the login with your kick message, `alert` lets them in and tells staff who hold `vpndetection.alerts`, and `allow` does nothing.
+```console
+/vpnd bypass add Kestrel
+```
 
-| Check | Matches | Needs | Default |
-|---|---|---|---|
-| `vpn` | Commercial VPN servers | a free key | `block` |
-| `tor` | Tor relays | nothing | `block` |
-| `hosting` | Datacenters and cloud providers | a paid plan | `block` |
-| `proxy` | Residential, datacenter, mobile and public proxies | a paid plan | `block` |
-| `ispproxy` | ISP proxies: proxy servers in a datacenter, on address space an internet service provider registers or announces, which look like home connections | a paid plan | `allow` |
-| `relay` | Privacy relays and company web gateways, like iCloud Private Relay | nothing | `allow` |
+A name is all you have while they can't get in. Once they are online, run it again and the plugin keeps their UUID, which survives a change of name. You can also put an address or a range such as `203.0.113.0/24` there, and `/vpnd bypass remove` takes any of it back. The list is `bypass.txt`, beside `config.yml`. If your server runs in offline mode, only use addresses, since anybody can join under any name.
 
-A paid plan names the VPN, hosting or proxy provider in your messages. A privacy relay is judged by `relay` alone, even where it runs on a hosting network, so iCloud Private Relay and WARP users get in by default. A free key answers `vpn`, `tor` and `relay` on its organization's quota. Past the quota, logins aren't checked until it resets, and the console logs it as an error. A check the answer doesn't carry is skipped, and the console says so once. The [pricing page](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin) says what each plan answers.
+Every message takes `&` colors, `&#rrggbb`, and `{player}`, `{ip}`, `{country}` and `{reason}`. `kick-country` is for players refused by country, and an empty `alert` or `blocked` keeps that line out of the chat and the console.
 
-Countries need no key. List the two-letter codes to refuse in `countries.block`, or the only ones to let in in `countries.allow`:
+## Decide check by check
+
+Under `checks` in `config.yml`, `block` refuses a player, `alert` lets them in and tells your staff, and `allow` does nothing. After an edit, run `/vpnd reload`.
+
+| Check | Who joins from there | At first | Your key |
+| --- | --- | --- | --- |
+| `vpn` | players on a VPN service | `block` | a free key |
+| `tor` | players on Tor | `block` | a free key |
+| `relay` | players on iCloud Private Relay or Cloudflare WARP, or in an office behind a company gateway | `allow` | a free key |
+| `hosting` | bots on rented servers, and people who run a VPN of their own on one | `block` | a paid plan |
+| `proxy` | residential, mobile, datacenter and public proxies | `block` | a paid plan |
+| `ispproxy` | proxies in a datacenter, on addresses that look like a home's | `allow` | a paid plan |
+
+A check that your key can't answer catches nobody, and the console mentions it once. [Pricing](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin) says which paid plan answers which. A paid plan also names the service in your messages, as in `VPN (nordvpn)`.
+
+**Before you take a key that answers `proxy`, set that check to `alert`.** Phone networks put thousands of people behind one address, and so do the relays. When one of those people runs a proxy app, everybody on the address counts as a proxy. `block` then refuses people on their phone's own network, and some on iCloud Private Relay even though `relay` says `allow`. `hosting` can stay on `block`. It leaves relays alone, and proxies on a rented server are caught by it anyway. There's more in [relays and phone networks](https://docs.vpndetection.io/guides/relays?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin).
+
+Staff see alerts if they have the permission `vpndetection.alerts`. On Paper, Spigot and their forks operators have it from the start, while on Velocity and BungeeCord nobody does until you grant it. A player who keeps retrying is mentioned once in ten minutes, and a bot flood gets five lines in ten seconds and then a count.
+
+### Countries
+
+List two-letter codes to refuse in `block`, or fill `allow` with the only ones you want. Any key answers this, and a player whose country isn't known gets in.
 
 ```yaml
 countries:
-  block: [CN, RU]
-  allow: []
+  block: []
+  allow: [SE, NO, DK, FI]
 ```
 
-A player whose country can't be placed is let in.
+### Rules of your own
 
-### Rules
-
-For anything the checks don't cover, a rule blocks or alerts on any field of the answer. A match is written in the shape of the answer and holds when every field it names does. A list means any of them, and `{gte: 5}` compares a number:
+A rule blocks or alerts on anything in [the API's answer](https://docs.vpndetection.io/api/lookup/lookupIp?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin), written in the same shape:
 
 ```yaml
 rules:
   - action: block
-    reason: NordVPN
-    match:
-      vpn:
-        provider: nordvpn
-  - action: alert
-    reason: a busy residential proxy
-    match:
-      resproxy:
-        hits: {gte: 5}
-  - action: block
-    reason: M247
+    reason: the network the raid came from
     match:
       asn:
-        asn: 9009
+        asn: 24940
+  - action: alert
+    reason: on a proxy most days
+    match:
+      resproxy:
+        hits_days_pct: {gte: 50}
 ```
 
-The fields are those of a [lookup](https://docs.vpndetection.io/api/lookup/lookupIp?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin), under the same names. A field set to `false` is ignored, so a rule says what to act on, never what to let through. A rule naming a field your plan doesn't answer never matches, and the console says so once.
+Everything a rule names has to hold. A list means any of its entries, and a number takes `gte`, `gt`, `lte` or `lt`. `false` is skipped, so a rule can't say "unless". The first of these works with any key. The second needs one that answers a proxy's details, and the console tells you once if yours doesn't.
 
 ## Commands
 
-Every command needs `vpndetection.admin`. `/vpnd` is short for `/vpndetection`.
+In chat all of them need `vpndetection.admin`, which operators on Paper and Spigot have. The console needs no permission, but leave out the slash there, since Velocity and BungeeCord don't know the command with one. `vpndetection` works in place of `vpnd`.
 
-| Command | Does |
-|---|---|
-| `/vpnd check <player\|address>` | Looks one up and says what a login from it would get |
-| `/vpnd login` | Signs in and saves an API key |
-| `/vpnd status` | Your plan and what's left of it, and what's been checked since the server started |
-| `/vpnd bypass add\|remove <player\|address\|range>` | Never checks a player or an address, or does again |
-| `/vpnd bypass list` | Lists everything never checked |
-| `/vpnd reload` | Reads `config.yml` and `bypass.txt` again |
+| Command | What you get |
+| --- | --- |
+| `/vpnd check <player\|address>` | what your key says about an address, and what a player from there would meet. Try it on your own before you change a check |
+| `/vpnd status` | how many logins were checked, refused and flagged since the start, your plan and what is left of it |
+| `/vpnd login` | an API key, saved in `config.yml` |
+| `/vpnd bypass add\|remove <player\|address\|range>`, `/vpnd bypass list` | the players and addresses that are never checked |
+| `/vpnd reload` | `config.yml` and `bypass.txt`, read again |
 
-Players and addresses that are never checked live in `bypass.txt`, beside `config.yml`, one per line: a player's name or UUID, an address, or a range like `203.0.113.0/24`. `/vpnd bypass add` on an online player stores their UUID, which outlasts a change of name.
+## When no answer comes
 
-## Messages
+The player gets in. A login waits 2.5 seconds at most, and on a proxy hardly at all, since the lookup starts while the player is still signing in. The console says that players are getting in unchecked: a warning when the key is refused or our API is out of reach, and an error, once an hour and to your staff as well, when your organization's [quota](https://docs.vpndetection.io/api/rate-limits?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin#past-your-quota) is used.
 
-`messages.kick` is shown to a player refused by a check or a rule, and `messages.kick-country` to one refused by country. Staff with `vpndetection.alerts` see `messages.alert` and `messages.blocked`, which the console logs too, at most five lines every ten seconds so a bot flood can't bury your chat. Use `&` color codes and `&#rrggbb` for any color. `{player}`, `{ip}`, `{country}` and `{reason}` are filled in, the last with what matched, like `VPN (nordvpn)`.
-
-## When a lookup fails
-
-If our API can't be reached or your lookups are used up, the player is let in, so an outage of ours never locks out your players. That includes a key past its organization's quota: logins aren't checked until it resets, and the console logs it as an error. Set `fail-closed: true` to refuse them instead. A login waits at most 2.5 seconds for its lookup. On a proxy the lookup starts as the player connects and runs while they sign in, so a login rarely waits on it at all.
+`fail-closed: true` refuses them all instead, with `messages.failed`. That's for the night of a raid, because with it nobody can join once the quota is used.
 
 ## What it sends
 
-For each player who joins, the plugin sends their address to `api.vpndetection.io` and nothing else about them: no name, no UUID. Each answer is kept in memory for `cache-minutes`, an hour by default, so a player who rejoins costs no second lookup, and players joining together from one address share one. Requests name the plugin, its version and the server software in their `User-Agent`. With a key, each lookup counts against that key's plan as any API call does. Our privacy policy is at [vpndetection.io/privacy](https://vpndetection.io/privacy?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin), and questions go to support@vpndetection.io.
+The player's address goes to `api.vpndetection.io` with your key. Their name and UUID don't. The request also names the plugin's version and your server software. The answer stays in memory for an hour (`cache-minutes`), so somebody who reconnects ten times costs one lookup. A private address costs none, and neither does an address in `bypass.txt`. A player listed there by name isn't looked up either, except on Velocity and BungeeCord, where the lookup has begun before the plugin checks the name. What we do with an address is in our [privacy policy](https://vpndetection.io/privacy?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin), and support@vpndetection.io answers the rest.
 
 ## Building
 
-```console
-./scripts/mvn.sh verify
-```
-
-builds and tests every module in Docker, and writes the plugin to `dist/target/VPNDetection-<version>.jar`. `./e2e/run.sh` boots real Paper, Folia, Velocity and BungeeCord servers with it, and joins each from addresses a stub of the API answers for.
+`./scripts/mvn.sh verify` builds and tests the jar in Docker and leaves it in `dist/target/`. `./e2e/run.sh` then starts real Paper, Folia, Velocity and BungeeCord servers and joins them.
 
 ## Other Libraries
 
