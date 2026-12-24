@@ -32,13 +32,16 @@ final class Guard {
     private final Settings settings;
     private final Bypass bypass;
     private final VPNDetection client;
+    private final boolean keyed;
     private final Consumer<String> warnOnce;
     private final AtomicBoolean privateSeen = new AtomicBoolean();
 
-    Guard(Settings settings, Bypass bypass, VPNDetection client, Consumer<String> warnOnce) {
+    /** {@code keyed} says whether lookups go with an API key, from config.yml or the environment. */
+    Guard(Settings settings, Bypass bypass, VPNDetection client, boolean keyed, Consumer<String> warnOnce) {
         this.settings = settings;
         this.bypass = bypass;
         this.client = client;
+        this.keyed = keyed;
         this.warnOnce = warnOnce;
     }
 
@@ -135,13 +138,15 @@ final class Guard {
     // Why a check's answer is missing, as config.yml's comments put it.
     private String needs(Check check) {
         if (check == Check.VPN) {
-            return settings.apiKey == null
+            return !keyed
                     ? "without a key it's answered on only some lookups (run /vpnd login for a free key)"
                     : "your key's answer doesn't carry it";
         }
-        return settings.apiKey == null
-                ? "it needs a paid plan (run /vpnd login to sign in)"
-                : "your key's answer doesn't carry it, and it needs a paid plan";
+        // The first paid plan answers hosting. The proxy checks start above it.
+        String plan = check == Check.HOSTING ? "a paid plan" : "a paid plan that includes it";
+        return !keyed
+                ? "it needs " + plan + " (run /vpnd login to sign in)"
+                : "your key's answer doesn't carry it, and it needs " + plan;
     }
 
     /** The reasons for each action seen, to report the strongest action's. */

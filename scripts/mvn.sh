@@ -24,8 +24,9 @@ if [ -L "$M2_DIR/repository" ]; then
     mounts+=(-v "$(realpath "$M2_DIR/repository"):/root/.m2/repository")
 fi
 
+# A download that stops halfway holds Maven for half an hour by its own default; after a minute it tries again.
 docker run --rm \
     "${mounts[@]}" \
     -w /w \
     -e MAVEN_CONFIG=/root/.m2 \
-    "$MAVEN_IMAGE" mvn -B -Duser.home=/root "$@"
+    "$MAVEN_IMAGE" mvn -Daether.connector.requestTimeout=60000 -B -Duser.home=/root "$@"

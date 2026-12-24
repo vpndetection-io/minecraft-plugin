@@ -4,7 +4,8 @@
 
 # Your API key. Run /vpnd login to sign in and have it filled in for you, or paste one from
 # https://app.vpndetection.io. A free key answers vpn, tor and relay on your organization's quota,
-# and past it logins aren't checked until it resets; hosting and the proxy checks need a paid plan.
+# and past it logins aren't checked until it resets; hosting needs a paid plan, and the
+# proxy checks one that includes them.
 # Without a key, tor, relay and countries still work, and vpn on only some lookups.
 api-key: ""
 
@@ -19,10 +20,11 @@ checks:
   tor: block
   # Datacenters and cloud providers, where bots and self-hosted VPNs run. Needs a paid plan.
   hosting: block
-  # Residential, datacenter, mobile and public proxies. Needs a paid plan.
+  # Residential, datacenter, mobile and public proxies. Needs a paid plan that includes them.
   proxy: block
   # ISP proxies: proxy servers in a datacenter, on address space an internet service provider
-  # registers or announces, so they look like home connections. Needs a paid plan.
+  # registers or announces, so they look like home connections. Needs a paid
+  # plan that includes them.
   ispproxy: allow
   # Privacy relays and company web gateways, like iCloud Private Relay.
   relay: allow

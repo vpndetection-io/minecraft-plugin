@@ -51,7 +51,7 @@ class GuardTest {
         assertEquals(List.of(), problems);
         Path file = dir.resolve("bypass.txt");
         Files.writeString(file, bypass);
-        return new Guard(settings, Bypass.load(file, problems), client, warnings::add);
+        return new Guard(settings, Bypass.load(file, problems), client, settings.apiKey != null, warnings::add);
     }
 
     private Verdict check(Guard guard, String ip) throws Exception {
@@ -71,7 +71,8 @@ class GuardTest {
         api.answer("/" + VPN_IP, Answers.keyless(VPN_IP, false));
         Verdict verdict = check(guard("checks: {proxy: block}", ""), VPN_IP);
         assertEquals(Action.ALLOW, verdict.action());
-        assertTrue(warnings.stream().anyMatch(w -> w.startsWith("checks.proxy is block") && w.contains("paid plan")),
+        assertTrue(warnings.stream().anyMatch(w -> w.startsWith("checks.proxy is block")
+                && w.contains("a paid plan that includes it")),
                 warnings.toString());
         assertFalse(warnings.stream().anyMatch(w -> w.startsWith("checks.tor")), warnings.toString());
     }
@@ -102,6 +103,32 @@ class GuardTest {
         Verdict verdict = check(guard("api-key: \"vd_test_0123456789abcdef\"\nchecks: {hosting: alert, relay: block}", ""), ip);
         assertEquals(Action.BLOCK, verdict.action());
         assertEquals(List.of("privacy relay (cloudflare_warp)"), verdict.reasons());
+    }
+
+    @Test
+    void aRelayAlsoSeenInAProxyPoolIsJudgedAsARelayAlone() throws Exception {
+        String ip = "146.75.128.1";
+        api.answer("/" + ip, Answers.paidRelay(ip).replace("\"is_resproxy\":false", "\"is_resproxy\":true")
+                .replace("\"is_ispproxy\":false", "\"is_ispproxy\":true"));
+        String key = "api-key: \"vd_test_0123456789abcdef\"\n";
+        assertEquals(Action.ALLOW,
+                check(guard(key + "checks: {proxy: block, ispproxy: block, relay: allow}", ""), ip).action());
+        assertEquals(List.of("privacy relay (cloudflare_warp)"),
+                check(guard(key + "checks: {proxy: block, ispproxy: block, relay: block}", ""), ip).reasons());
+    }
+
+    @Test
+    void aKeyFromTheEnvironmentIsNotToldToSignIn() throws Exception {
+        String ip = "177.0.0.9";
+        api.answer("/" + ip, Answers.keyless(ip, false));
+        List<String> problems = new ArrayList<>();
+        Settings settings = Settings.parse(ConfigFile.parse(
+                "checks: {vpn: allow, tor: allow, hosting: allow, proxy: block, relay: allow}"), ConfigFile.defaults(), problems);
+        Path file = dir.resolve("bypass.txt");
+        Files.writeString(file, "");
+        check(new Guard(settings, Bypass.load(file, problems), client, true, warnings::add), ip);
+        assertEquals(List.of("checks.proxy is block, but your key's answer doesn't carry it, and it needs a paid plan "
+                + "that includes it, so it never matches."), warnings);
     }
 
     @Test

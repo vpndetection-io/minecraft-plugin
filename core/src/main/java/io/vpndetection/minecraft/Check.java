@@ -45,8 +45,8 @@ public enum Check {
     HOSTING {
         // A paid plan's: the network's type is a paid answer's too, so an
         // answer without is_hosting has nothing to judge hosting by. A privacy relay is judged by the
-        // relay check alone: iCloud Private Relay, WARP and the company gateways run on hosting
-        // networks, and most of their addresses answer is_hosting too.
+        // relay check alone, here and in both proxy checks: most addresses of iCloud Private Relay, WARP
+        // and the company gateways are on hosting networks, and many are seen in proxy pools.
         @Override
         boolean served(Result result) {
             return result.isHosting().isPresent();
@@ -69,6 +69,9 @@ public enum Check {
 
         @Override
         Optional<String> match(Result result) {
+            if (result.isRelay().orElse(false)) {
+                return Optional.empty();
+            }
             if (result.isResproxy().orElse(false)) {
                 return Optional.of(named("residential proxy", result.resproxy().map(ProxyDetail::getProvider)));
             }
@@ -91,7 +94,7 @@ public enum Check {
 
         @Override
         Optional<String> match(Result result) {
-            if (!result.isIspproxy().orElse(false)) {
+            if (result.isRelay().orElse(false) || !result.isIspproxy().orElse(false)) {
                 return Optional.empty();
             }
             return Optional.of(named("ISP proxy", result.ispproxy().map(IspproxyDetail::getProvider)));

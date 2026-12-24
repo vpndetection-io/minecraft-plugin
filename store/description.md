@@ -23,7 +23,7 @@
 ## 🎁 Free to start
 
 - Free key, signed in with `/vpnd login`: VPNs, Tor, privacy relays and countries, on your organization's quota
-- A paid plan: hosting networks and proxies too, with the provider named in your messages, at the volume your server needs: https://vpndetection.io/pricing
+- A paid plan, at the volume your server needs: hosting networks too, and proxies where the plan includes them, with the provider named in your messages: https://vpndetection.io/pricing
 
 ## 🚀 Built for busy servers
 

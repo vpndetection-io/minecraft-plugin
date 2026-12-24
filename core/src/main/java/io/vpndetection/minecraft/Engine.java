@@ -238,7 +238,7 @@ public final class Engine {
                 source = null;
             }
         }
-        Guard guard = new Guard(settings, bypass, client, this::warnOnce);
+        Guard guard = new Guard(settings, bypass, client, key != null, this::warnOnce);
         return new State(settings, bypass, client, key, source, guard);
     }
 
