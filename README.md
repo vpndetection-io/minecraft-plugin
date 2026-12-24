@@ -40,12 +40,12 @@ Under `checks` in `config.yml`, `block` refuses a player, `alert` lets them in a
 | `tor` | players on Tor | `block` | a free key |
 | `relay` | players on iCloud Private Relay or Cloudflare WARP, or in an office behind a company gateway | `allow` | a free key |
 | `hosting` | bots on rented servers, and people who run a VPN of their own on one | `block` | a paid plan |
-| `proxy` | residential, mobile, datacenter and public proxies | `block` | a paid plan |
-| `ispproxy` | proxies in a datacenter, on addresses that look like a home's | `allow` | a paid plan |
+| `proxy` | residential, mobile, datacenter and public proxies | `block` | a paid plan that includes it |
+| `ispproxy` | proxies in a datacenter, on addresses that look like a home's | `allow` | a paid plan that includes it |
 
 A check that your key can't answer catches nobody, and the console mentions it once. [Pricing](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin) says which paid plan answers which. A paid plan also names the service in your messages, as in `VPN (nordvpn)`.
 
-**Before you take a key that answers `proxy`, set that check to `alert`.** Phone networks put thousands of people behind one address, and so do the relays. When one of those people runs a proxy app, everybody on the address counts as a proxy. `block` then refuses people on their phone's own network, and some on iCloud Private Relay even though `relay` says `allow`. `hosting` can stay on `block`. It leaves relays alone, and proxies on a rented server are caught by it anyway. There's more in [relays and phone networks](https://docs.vpndetection.io/guides/relays?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin).
+**Before you take a key that answers `proxy`, set that check to `alert`.** Phone networks put thousands of people behind one address, and when one of them runs a proxy app, everybody on the address counts as a proxy. `block` then refuses people on their phone's own network. `hosting` can stay on `block`, and proxies on a rented server are caught by it anyway. Players on iCloud Private Relay or WARP are judged by `relay` alone, whatever else their address is marked as. There's more in [relays and phone networks](https://docs.vpndetection.io/guides/relays?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin).
 
 Staff see alerts if they have the permission `vpndetection.alerts`. On Paper, Spigot and their forks operators have it from the start, while on Velocity and BungeeCord nobody does until you grant it. A player who keeps retrying is mentioned once in ten minutes, and a bot flood gets five lines in ten seconds and then a count.
 

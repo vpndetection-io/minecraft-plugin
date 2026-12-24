@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.2.2 - 2026-12-24
+
+### Fixes
+
+- Judge a privacy relay by the `relay` check alone: `proxy` refused players on iCloud Private Relay and WARP though `relay` allows them ([`065823e`](https://github.com/vpndetection-io/minecraft-plugin/commit/065823e6b5e7c941508aec7808bf6f011e5c4a89))
+- Say in the console that a proxy check needs a paid plan that includes it, rather than a paid plan, and know a key from `VPNDETECTION_API_KEY` ([`065823e`](https://github.com/vpndetection-io/minecraft-plugin/commit/065823e6b5e7c941508aec7808bf6f011e5c4a89))
+
 ## 1.2.1 - 2026-12-06
 
 ### Fixes
