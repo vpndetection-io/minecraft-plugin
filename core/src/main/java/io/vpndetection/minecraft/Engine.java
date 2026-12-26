@@ -314,7 +314,10 @@ public final class Engine {
             template = current.settings().message("alert");
         }
         if (template != null && !template.isBlank()) {
-            alerts.login(address.getHostAddress(), Text.format(template, values));
+            // A refusal is said once per address, whatever names a bot tries from it. A player who got in is
+            // said by name, since a crowd can share the address.
+            String who = verdict.isBlocked() ? address.getHostAddress() : address.getHostAddress() + " " + name;
+            alerts.login(who, Text.format(template, values));
         }
     }
 

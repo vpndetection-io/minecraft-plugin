@@ -30,8 +30,8 @@ checks:
   relay: allow
 
 # A phone network puts thousands of people behind one address, and one phone with a proxy app marks it for
-# all of them. So on a phone network's address, proxy and ispproxy alert where they are set to block.
-# true blocks there too, players on their phone's own network included.
+# all of them. So on a phone network's address, a residential or mobile proxy alerts where proxy is set
+# to block. true blocks there too, players on their phone's own network included.
 block-phone-proxies: false
 
 # Countries by two-letter code, like US, DE or BR.

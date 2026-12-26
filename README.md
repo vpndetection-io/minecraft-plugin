@@ -45,11 +45,11 @@ Under `checks` in `config.yml`, `block` refuses a player, `alert` lets them in a
 
 A check that your key can't answer catches nobody, and the console mentions it once. [Pricing](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin) says which paid plan answers which. A paid plan also names the service in your messages, as in `VPN (nordvpn)`.
 
-**On a phone network, `proxy` and `ispproxy` alert where you set them to `block`.** Phone networks put thousands of people behind one address, and when one of them runs a proxy app, everybody on the address counts as a proxy. So a player on their phone's own network gets in and your staff hear about it. So do players on most proxies that really run on phones. If that is where your trouble comes from, set `block-phone-proxies: true`, and everybody on such an address is refused.
+**On a phone network, a residential or mobile proxy is an alert even where `proxy` is on `block`.** Phone networks put thousands of people behind one address, and when one of them runs a proxy app, everybody on the address counts as a proxy. So a player on their phone's own network gets in and your staff hear about it. So does a player on a proxy that really runs on somebody's phone. If that is where your trouble comes from, set `block-phone-proxies: true`, and everybody on such an address is refused.
 
 Players on iCloud Private Relay or WARP are judged by `relay` alone, whatever else their address is marked as. There's more in [relays and phone networks](https://docs.vpndetection.io/guides/relays?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin).
 
-Staff see alerts if they have the permission `vpndetection.alerts`. On Paper, Spigot and their forks operators have it from the start, while on Velocity and BungeeCord nobody does until you grant it. A player who keeps retrying is mentioned once in ten minutes, and a bot flood gets five lines in ten seconds and then a count.
+Staff see alerts if they have the permission `vpndetection.alerts`. On Paper, Spigot and their forks operators have it from the start, while on Velocity and BungeeCord nobody does until you grant it. A player who keeps retrying is mentioned once in ten minutes, as is an address that tries one name after another and is refused each time, and a bot flood gets five lines in ten seconds and then a count.
 
 ### Countries
 

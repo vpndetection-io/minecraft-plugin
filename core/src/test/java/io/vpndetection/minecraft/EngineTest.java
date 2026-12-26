@@ -91,6 +91,28 @@ class EngineTest {
     }
 
     @Test
+    void eachPlayerLetInFromASharedAddressIsToldOfOnce() throws Exception {
+        String ip = "172.58.0.1";
+        api.answer("/" + ip, Answers.phone(ip).replace("\"is_mobproxy\":false", "\"is_mobproxy\":true"));
+        enable();
+        for (String name : List.of("Steve", "Alex", "Steve")) {
+            assertFalse(engine.login(name, UUID.randomUUID(), InetAddress.getByName(ip)).isBlocked());
+        }
+        assertEquals(2, platform.notified.size(), platform.notified.toString());
+        assertTrue(platform.notified.get(1).contains("Alex"), platform.notified.toString());
+    }
+
+    @Test
+    void aRefusedAddressIsToldOfOnceWhateverNamesItTries() throws Exception {
+        api.answer("/" + VPN_IP, Answers.keyless(VPN_IP, true));
+        enable();
+        for (String name : List.of("Bot1", "Bot2", "Bot3")) {
+            assertTrue(engine.login(name, UUID.randomUUID(), InetAddress.getByName(VPN_IP)).isBlocked());
+        }
+        assertEquals(1, platform.notified.size(), platform.notified.toString());
+    }
+
+    @Test
     void anEmptyMessageTurnsItsAlertOff() throws Exception {
         api.answer("/" + VPN_IP, Answers.keyless(VPN_IP, true));
         Files.createDirectories(dir);

@@ -130,11 +130,14 @@ class GuardTest {
     }
 
     @Test
-    void aPhoneNetworkSoftensTheProxyChecksAlone() throws Exception {
+    void aPhoneNetworkSoftensWhatAPhoneCanBeAlone() throws Exception {
         String key = "api-key: \"vd_test_0123456789abcdef\"\n";
         String isp = "172.58.0.2";
         api.answer("/" + isp, Answers.phone(isp).replace("\"is_ispproxy\":false", "\"is_ispproxy\":true"));
-        assertEquals(Action.ALERT, check(guard(key + "checks: {ispproxy: block}", ""), isp).action());
+        assertEquals(Action.BLOCK, check(guard(key + "checks: {ispproxy: block}", ""), isp).action());
+        String server = "172.58.0.4";
+        api.answer("/" + server, Answers.phone(server).replace("\"is_dcproxy\":false", "\"is_dcproxy\":true"));
+        assertEquals(Action.BLOCK, check(guard(key, ""), server).action());
         String vpn = "172.58.0.3";
         api.answer("/" + vpn, Answers.phone(vpn).replace("\"is_vpn\":false", "\"is_vpn\":true"));
         assertEquals(Action.BLOCK, check(guard(key, ""), vpn).action());

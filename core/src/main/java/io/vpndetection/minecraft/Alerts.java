@@ -11,7 +11,7 @@ import java.util.function.LongSupplier;
 /**
  * What staff are told about logins, and the console's line for each.
  *
- * <p>Throttled, because the moment this matters most is a bot flood: one line per address per ten
+ * <p>Throttled, because the moment this matters most is a bot flood: one line per login key per ten
  * minutes, so a player retrying is told once, and at most {@value #BURST} lines per ten seconds in
  * all, with whatever that holds back summed up in one line once the ten seconds are over.
  */
@@ -39,9 +39,9 @@ final class Alerts {
         this.windowStart = nanos.getAsLong();
     }
 
-    /** Tells staff about a login from {@code address}, unless the throttle holds it back. */
-    void login(String address, String text) {
-        if (told.asMap().putIfAbsent(address, Boolean.TRUE) != null) {
+    /** Tells staff about a login, unless {@code who} was told of lately or the throttle holds it back. */
+    void login(String who, String text) {
+        if (told.asMap().putIfAbsent(who, Boolean.TRUE) != null) {
             return;
         }
         synchronized (this) {

@@ -113,11 +113,15 @@ final class Guard {
     }
 
     // A phone network puts thousands of players behind one address, and one phone with a proxy app marks it
-    // for all of them, so there a proxy check alerts where it would block.
+    // as a residential or mobile proxy for all of them, so there those two alert where the check would block.
+    // The other kinds are servers, on whatever network.
     private Action softened(Check check, Action action, Result result) {
-        boolean proxies = check == Check.PROXY || check == Check.ISPPROXY;
-        return proxies && action == Action.BLOCK && !settings.blockPhoneProxies && result.isCarrier().orElse(false)
-                ? Action.ALERT : action;
+        if (check != Check.PROXY || action != Action.BLOCK || settings.blockPhoneProxies
+                || !result.isCarrier().orElse(false)) {
+            return action;
+        }
+        boolean server = result.isDcproxy().orElse(false) || result.isPubproxy().orElse(false);
+        return server ? action : Action.ALERT;
     }
 
     private void countries(Result result, Tally tally) {
