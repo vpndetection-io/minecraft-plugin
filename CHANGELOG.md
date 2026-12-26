@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.3.0 - 2026-12-26
+
+### Features
+
+- Let players on a phone network in, with an alert to staff, where one phone with a proxy app marks the address they all share. `proxy: block` no longer refuses a residential or mobile proxy there, and that includes proxies that really run on somebody's phone. `block-phone-proxies: true` in `config.yml` refuses them again ([`0e382e8`](https://github.com/vpndetection-io/minecraft-plugin/commit/0e382e8a53fe80b0522baa3dea1d48acb634b792)), ([`836ee66`](https://github.com/vpndetection-io/minecraft-plugin/commit/836ee66288e2c6734e17bc7eae963565961001cf))
+
+### Fixes
+
+- Tell staff of each player an alert lets in, once in ten minutes. A second player from the same address went unmentioned ([`836ee66`](https://github.com/vpndetection-io/minecraft-plugin/commit/836ee66288e2c6734e17bc7eae963565961001cf))
+
 ## 1.2.2 - 2026-12-24
 
 ### Fixes
