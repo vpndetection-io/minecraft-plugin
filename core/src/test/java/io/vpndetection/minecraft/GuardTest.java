@@ -118,6 +118,29 @@ class GuardTest {
     }
 
     @Test
+    void aProxyOnAPhoneNetworkAlertsWhereItWouldBlock() throws Exception {
+        String ip = "172.58.0.1";
+        String key = "api-key: \"vd_test_0123456789abcdef\"\n";
+        api.answer("/" + ip, Answers.phone(ip).replace("\"is_mobproxy\":false", "\"is_mobproxy\":true"));
+        Verdict verdict = check(guard(key, ""), ip);
+        assertEquals(Action.ALERT, verdict.action());
+        assertEquals(List.of("mobile proxy"), verdict.reasons());
+        assertEquals(Action.BLOCK, check(guard(key + "block-phone-proxies: true", ""), ip).action());
+        assertEquals(Action.ALLOW, check(guard(key + "checks: {proxy: allow}", ""), ip).action());
+    }
+
+    @Test
+    void aPhoneNetworkSoftensTheProxyChecksAlone() throws Exception {
+        String key = "api-key: \"vd_test_0123456789abcdef\"\n";
+        String isp = "172.58.0.2";
+        api.answer("/" + isp, Answers.phone(isp).replace("\"is_ispproxy\":false", "\"is_ispproxy\":true"));
+        assertEquals(Action.ALERT, check(guard(key + "checks: {ispproxy: block}", ""), isp).action());
+        String vpn = "172.58.0.3";
+        api.answer("/" + vpn, Answers.phone(vpn).replace("\"is_vpn\":false", "\"is_vpn\":true"));
+        assertEquals(Action.BLOCK, check(guard(key, ""), vpn).action());
+    }
+
+    @Test
     void aKeyFromTheEnvironmentIsNotToldToSignIn() throws Exception {
         String ip = "177.0.0.9";
         api.answer("/" + ip, Answers.keyless(ip, false));

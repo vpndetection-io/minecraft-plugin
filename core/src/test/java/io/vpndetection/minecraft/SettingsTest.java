@@ -29,6 +29,7 @@ class SettingsTest {
         assertEquals(Action.BLOCK, settings.checks.get(Check.HOSTING));
         assertEquals(Action.BLOCK, settings.checks.get(Check.PROXY));
         assertEquals(Action.ALLOW, settings.checks.get(Check.RELAY));
+        assertEquals(false, settings.blockPhoneProxies);
         assertEquals(Duration.ofMinutes(60), settings.cacheTtl);
         assertTrue(settings.message("kick").contains("{reason}"));
         assertEquals(List.of(), settings.rules);

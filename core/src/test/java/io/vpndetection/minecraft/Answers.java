@@ -78,6 +78,12 @@ final class Answers {
                         + "\"confidence\":\"high\",\"first_seen\":\"2026-11-20\",\"last_seen\":\"2026-12-04\"}");
     }
 
+    /** A paid plan: a mobile carrier's address, with nothing else raised. */
+    static String phone(String ip) {
+        return paidClean(ip, LOCATION_AT, ASN_ISP).replace("\"is_bot\":false",
+                "\"is_carrier\":true,\"carrier\":{},\"is_bot\":false");
+    }
+
     /** A paid plan: a Googlebot address, which Google vouches for. */
     static String paidBot(String ip) {
         return paidClean(ip, LOCATION_AT, ASN_ISP).replace("\"is_bot\":false,\"bot\":{}",
