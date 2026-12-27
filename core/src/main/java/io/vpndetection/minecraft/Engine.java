@@ -138,8 +138,8 @@ public final class Engine {
     }
 
     /** Starts the lookup a later {@link #login} for this address will need, as the connection arrives. */
-    public void prefetch(InetAddress address) {
-        state.guard().prefetch(address);
+    public void prefetch(String name, InetAddress address) {
+        state.guard().prefetch(name, address);
     }
 
     /** The message a refused player is shown, colored. */
@@ -314,10 +314,12 @@ public final class Engine {
             template = current.settings().message("alert");
         }
         if (template != null && !template.isBlank()) {
-            // A refusal is said once per address, whatever names a bot tries from it. A player who got in is
-            // said by name, since a crowd can share the address.
-            String who = verdict.isBlocked() ? address.getHostAddress() : address.getHostAddress() + " " + name;
-            alerts.login(who, Text.format(template, values));
+            String text = Text.format(template, values);
+            if (verdict.isBlocked()) {
+                alerts.refused(address.getHostAddress(), text);
+            } else {
+                alerts.letIn(address.getHostAddress(), name, text);
+            }
         }
     }
 

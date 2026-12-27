@@ -4,6 +4,8 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 import java.time.Duration;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
@@ -11,12 +13,15 @@ import java.util.function.LongSupplier;
 /**
  * What staff are told about logins, and the console's line for each.
  *
- * <p>Throttled, because the moment this matters most is a bot flood: one line per login key per ten
- * minutes, so a player retrying is told once, and at most {@value #BURST} lines per ten seconds in
- * all, with whatever that holds back summed up in one line once the ten seconds are over.
+ * <p>Throttled, because the moment this matters most is a bot flood: a player retrying is told of
+ * once in ten minutes, and at most {@value #BURST} lines go out per ten seconds in all, with whatever
+ * that holds back summed up in one line once the ten seconds are over.
  */
 final class Alerts {
     static final int BURST = 5;
+    /** How many players let in from one address are named in ten minutes: a bot can join under any name. */
+    static final int NAMED = 5;
+    private static final Duration AGAIN = Duration.ofMinutes(10);
     private static final Duration WINDOW = Duration.ofSeconds(10);
     private static final String PREFIX = "&8[&3VPNDetection&8] ";
     private static final String TAG = "[VPNDetection] ";
@@ -24,10 +29,8 @@ final class Alerts {
     private final Platform platform;
     private final ScheduledExecutorService timer;
     private final LongSupplier nanos;
-    private final Cache<String, Boolean> told = Caffeine.newBuilder()
-            .expireAfterWrite(Duration.ofMinutes(10))
-            .maximumSize(10_000)
-            .build();
+    private final Cache<String, Boolean> refused = Caffeine.newBuilder().expireAfterWrite(AGAIN).maximumSize(10_000).build();
+    private final Cache<String, Set<String>> letIn = Caffeine.newBuilder().expireAfterWrite(AGAIN).maximumSize(10_000).build();
     private long windowStart;
     private int sent;
     private int held;
@@ -39,11 +42,28 @@ final class Alerts {
         this.windowStart = nanos.getAsLong();
     }
 
-    /** Tells staff about a login, unless {@code who} was told of lately or the throttle holds it back. */
-    void login(String who, String text) {
-        if (told.asMap().putIfAbsent(who, Boolean.TRUE) != null) {
-            return;
+    /** Tells staff about a login refused from {@code address}, once whatever names are tried from it. */
+    void refused(String address, String text) {
+        if (refused.asMap().putIfAbsent(address, Boolean.TRUE) == null) {
+            login(text);
         }
+    }
+
+    /** Tells staff about {@code player}, let in from {@code address}, which a crowd can share. */
+    void letIn(String address, String player, String text) {
+        Set<String> named = letIn.get(address, a -> new HashSet<>());
+        int count;
+        synchronized (named) {
+            if (named.size() > NAMED || !named.add(player)) {
+                return;
+            }
+            count = named.size();
+        }
+        login(count <= NAMED ? text : Text.colorize(PREFIX + "&7More players are joining from &f" + address
+                + "&7. They go unnamed for up to ten minutes."));
+    }
+
+    private void login(String text) {
         synchronized (this) {
             long now = nanos.getAsLong();
             if (now - windowStart >= WINDOW.toNanos()) {

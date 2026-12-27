@@ -49,7 +49,7 @@ A check that your key can't answer catches nobody, and the console mentions it o
 
 Players on iCloud Private Relay or WARP are judged by `relay` alone, whatever else their address is marked as. There's more in [relays and phone networks](https://docs.vpndetection.io/guides/relays?utm_source=readme&utm_medium=referral&utm_campaign=minecraft-plugin).
 
-Staff see alerts if they have the permission `vpndetection.alerts`. On Paper, Spigot and their forks operators have it from the start, while on Velocity and BungeeCord nobody does until you grant it. A player who keeps retrying is mentioned once in ten minutes, as is an address that tries one name after another and is refused each time, and a bot flood gets five lines in ten seconds and then a count.
+Staff see alerts if they have the permission `vpndetection.alerts`. On Paper, Spigot and their forks operators have it from the start, while on Velocity and BungeeCord nobody does until you grant it. A player who keeps retrying is mentioned once in ten minutes, as is an address that tries one name after another and is refused each time. When more than five players get in from one flagged address, the alerts say so and stop naming them for a while. A bot flood gets five lines in ten seconds and then a count.
 
 ### Countries
 

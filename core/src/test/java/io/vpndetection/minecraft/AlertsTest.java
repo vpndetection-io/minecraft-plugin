@@ -30,12 +30,12 @@ class AlertsTest {
         long[] now = {0};
         Alerts alerts = new Alerts(platform, timer, () -> now[0]);
         for (int i = 0; i < Alerts.BURST; i++) {
-            alerts.login("203.0.113." + i, "line " + i);
+            alerts.refused("203.0.113." + i, "line " + i);
         }
         // The rest arrive just before the ten seconds are over, so the sum is due at once.
         now[0] = 10 * SECOND - TimeUnit.MILLISECONDS.toNanos(20);
-        alerts.login("203.0.113.100", "held");
-        alerts.login("203.0.113.101", "held");
+        alerts.refused("203.0.113.100", "held");
+        alerts.refused("203.0.113.101", "held");
         assertEquals(Alerts.BURST, platform.notified.size());
 
         long deadline = System.nanoTime() + 5 * SECOND;
@@ -47,9 +47,24 @@ class AlertsTest {
         assertTrue(sum.contains("and 2 more logins refused or flagged in the last ten seconds"), sum);
 
         now[0] = 11 * SECOND;
-        alerts.login("203.0.113.0", "the same address again, within ten minutes");
-        alerts.login("203.0.113.200", "a new one, in a new window");
+        alerts.refused("203.0.113.0", "the same address again, within ten minutes");
+        alerts.refused("203.0.113.200", "a new one, in a new window");
         assertEquals(Alerts.BURST + 2, platform.notified.size());
         assertEquals(Engine.ALERTS + " a new one, in a new window", platform.notified.get(Alerts.BURST + 1));
+    }
+
+    @Test
+    void playersLetInFromOneAddressAreNamedUpToFive() {
+        FakePlatform platform = new FakePlatform(dir);
+        long[] now = {0};
+        Alerts alerts = new Alerts(platform, timer, () -> now[0]);
+        for (int i = 0; i < 50; i++) {
+            now[0] += 10 * SECOND;
+            alerts.letIn("172.58.0.1", "Bot" + i, "line " + i);
+        }
+        assertEquals(Alerts.NAMED + 1, platform.notified.size(), platform.notified.toString());
+        assertTrue(platform.notified.get(Alerts.NAMED).contains("More players are joining from"), platform.notified.toString());
+        alerts.letIn("172.58.0.2", "Steve", "another address");
+        assertEquals(Engine.ALERTS + " another address", platform.notified.get(Alerts.NAMED + 1));
     }
 }
