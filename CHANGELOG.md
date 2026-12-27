@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.3.1 - 2026-12-27
+
+### Fixes
+
+- Name at most five players let in from one flagged address in ten minutes, then say that more are joining. On an offline-mode server a bot could fill the alerts with made-up names and hide the players you refuse ([`32661ab`](https://github.com/vpndetection-io/minecraft-plugin/commit/32661ab8473a09079de93f279926e54861fdbfa3))
+- On Velocity and BungeeCord, send no lookup for a player whose name is in `bypass.txt`. The address went out before the name was read ([`a6c75be`](https://github.com/vpndetection-io/minecraft-plugin/commit/a6c75be6c7066fdd8a7f7b5322846f63646c5062))
+- In the console of Velocity and BungeeCord, show commands without the slash, which those consoles don't take ([`ebbd654`](https://github.com/vpndetection-io/minecraft-plugin/commit/ebbd6542b2676d0660540382557a3dba8700169e))
+
 ## 1.3.0 - 2026-12-26
 
 ### Features
