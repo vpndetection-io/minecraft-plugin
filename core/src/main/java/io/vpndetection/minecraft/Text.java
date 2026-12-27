@@ -18,6 +18,7 @@ public final class Text {
     private static final Pattern CODE = Pattern.compile("&([0-9a-fk-orA-FK-OR])");
     private static final Pattern SECTION = Pattern.compile("§[0-9a-fk-orxA-FK-ORX]");
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{([a-z]+)}");
+    private static final Pattern COMMAND = Pattern.compile("/(vpnd(?:etection)?)(?= |$)");
 
     private Text() {}
 
@@ -48,6 +49,11 @@ public final class Text {
     /** Text with every color code taken out, for a log line. */
     public static String plain(String text) {
         return SECTION.matcher(colorize(text)).replaceAll("");
+    }
+
+    /** Text for a proxy's console, which takes a command without its slash and answers one with it as unknown. */
+    public static String forProxyConsole(String text) {
+        return COMMAND.matcher(text).replaceAll("$1");
     }
 
     // One pass, so a value that happens to contain {player} is not filled again.

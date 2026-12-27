@@ -1,5 +1,6 @@
 # VPNDetection checks each player's address as they join, and refuses or flags the ones that come
-# through a VPN, a proxy, Tor or a hosting network. Run /vpnd reload after editing this file.
+# through a VPN, a proxy, Tor or a hosting network. Run /vpnd reload after editing this file. The
+# console of Velocity and BungeeCord takes each command here without its slash.
 # Guide: https://docs.vpndetection.io/integrations/minecraft
 
 # Your API key. Run /vpnd login to sign in and have it filled in for you, or paste one from

@@ -4,6 +4,7 @@ import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 
 import io.vpndetection.minecraft.Platform;
+import io.vpndetection.minecraft.Text;
 
 import org.slf4j.Logger;
 
@@ -36,17 +37,17 @@ final class VelocityPlatform implements Platform {
 
     @Override
     public void info(String message) {
-        logger.info(message);
+        logger.info(Text.forProxyConsole(message));
     }
 
     @Override
     public void warn(String message) {
-        logger.warn(message);
+        logger.warn(Text.forProxyConsole(message));
     }
 
     @Override
     public void error(String message) {
-        logger.error(message);
+        logger.error(Text.forProxyConsole(message));
     }
 
     @Override

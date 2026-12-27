@@ -1,6 +1,7 @@
 package io.vpndetection.minecraft.bungee;
 
 import io.vpndetection.minecraft.Platform;
+import io.vpndetection.minecraft.Text;
 
 import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -35,17 +36,17 @@ final class BungeePlatform implements Platform {
 
     @Override
     public void info(String message) {
-        plugin.getLogger().info(message);
+        plugin.getLogger().info(Text.forProxyConsole(message));
     }
 
     @Override
     public void warn(String message) {
-        plugin.getLogger().warning(message);
+        plugin.getLogger().warning(Text.forProxyConsole(message));
     }
 
     @Override
     public void error(String message) {
-        plugin.getLogger().severe(message);
+        plugin.getLogger().severe(Text.forProxyConsole(message));
     }
 
     @Override

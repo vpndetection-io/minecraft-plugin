@@ -2,10 +2,12 @@ package io.vpndetection.minecraft.bungee;
 
 import io.vpndetection.minecraft.Commands;
 import io.vpndetection.minecraft.Sender;
+import io.vpndetection.minecraft.Text;
 
 import net.md_5.bungee.api.CommandSender;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.md_5.bungee.api.plugin.Command;
 import net.md_5.bungee.api.plugin.TabExecutor;
 
@@ -37,15 +39,19 @@ final class BungeeCommand extends Command implements TabExecutor {
 
             @Override
             public void send(String text) {
-                sender.sendMessage(TextComponent.fromLegacyText(text));
+                sender.sendMessage(TextComponent.fromLegacyText(shown(sender, text)));
             }
 
             @Override
             public void sendLink(String text, String url) {
-                TextComponent link = new TextComponent(TextComponent.fromLegacyText(text));
+                TextComponent link = new TextComponent(TextComponent.fromLegacyText(shown(sender, text)));
                 link.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url));
                 sender.sendMessage(link);
             }
         };
+    }
+
+    private static String shown(CommandSender sender, String text) {
+        return sender instanceof ProxiedPlayer ? text : Text.forProxyConsole(text);
     }
 }

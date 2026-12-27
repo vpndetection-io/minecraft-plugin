@@ -1,8 +1,10 @@
 package io.vpndetection.minecraft.velocity;
 
 import com.velocitypowered.api.command.CommandSource;
+import com.velocitypowered.api.proxy.Player;
 
 import io.vpndetection.minecraft.Sender;
+import io.vpndetection.minecraft.Text;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -33,11 +35,15 @@ final class VelocitySender implements Sender {
 
     @Override
     public void send(String text) {
-        source.sendMessage(component(text));
+        source.sendMessage(shown(text));
     }
 
     @Override
     public void sendLink(String text, String url) {
-        source.sendMessage(component(text).clickEvent(ClickEvent.openUrl(url)));
+        source.sendMessage(shown(text).clickEvent(ClickEvent.openUrl(url)));
+    }
+
+    private Component shown(String text) {
+        return component(source instanceof Player ? text : Text.forProxyConsole(text));
     }
 }
