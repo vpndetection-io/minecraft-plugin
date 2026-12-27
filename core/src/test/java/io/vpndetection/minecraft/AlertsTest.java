@@ -67,4 +67,26 @@ class AlertsTest {
         alerts.letIn("172.58.0.2", "Steve", "another address");
         assertEquals(Engine.ALERTS + " another address", platform.notified.get(Alerts.NAMED + 1));
     }
+
+    @Test
+    void aFloodFromOneAddressIsCountedAndThenSaidToGoOn() throws Exception {
+        FakePlatform platform = new FakePlatform(dir);
+        long[] now = {10 * SECOND - TimeUnit.MILLISECONDS.toNanos(20)};
+        Alerts alerts = new Alerts(platform, timer, () -> now[0]);
+        now[0] = 2 * now[0];
+        for (int i = 0; i < 50; i++) {
+            alerts.letIn("172.58.0.1", "Bot" + i, "line " + i);
+        }
+        assertEquals(Alerts.BURST, platform.notified.size(), platform.notified.toString());
+        long deadline = System.nanoTime() + 5 * SECOND;
+        while (platform.notified.size() == Alerts.BURST && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+        String sum = platform.notified.get(Alerts.BURST);
+        assertTrue(sum.contains("and 45 more logins refused or flagged in the last ten seconds"), sum);
+
+        now[0] += 11 * SECOND;
+        alerts.letIn("172.58.0.1", "Bot50", "line 50");
+        assertTrue(platform.notified.get(Alerts.BURST + 1).contains("More players are joining from"), platform.notified.toString());
+    }
 }

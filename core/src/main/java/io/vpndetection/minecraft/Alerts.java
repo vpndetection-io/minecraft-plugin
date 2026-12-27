@@ -4,8 +4,6 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 import java.time.Duration;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
@@ -29,8 +27,8 @@ final class Alerts {
     private final Platform platform;
     private final ScheduledExecutorService timer;
     private final LongSupplier nanos;
-    private final Cache<String, Boolean> refused = Caffeine.newBuilder().expireAfterWrite(AGAIN).maximumSize(10_000).build();
-    private final Cache<String, Set<String>> letIn = Caffeine.newBuilder().expireAfterWrite(AGAIN).maximumSize(10_000).build();
+    private final Cache<String, Boolean> told = Caffeine.newBuilder().expireAfterWrite(AGAIN).maximumSize(10_000).build();
+    private final Cache<String, Crowd> crowds = Caffeine.newBuilder().expireAfterWrite(AGAIN).maximumSize(10_000).build();
     private long windowStart;
     private int sent;
     private int held;
@@ -44,42 +42,62 @@ final class Alerts {
 
     /** Tells staff about a login refused from {@code address}, once whatever names are tried from it. */
     void refused(String address, String text) {
-        if (refused.asMap().putIfAbsent(address, Boolean.TRUE) == null) {
+        if (told.asMap().putIfAbsent(address, Boolean.TRUE) == null) {
             login(text);
         }
     }
 
     /** Tells staff about {@code player}, let in from {@code address}, which a crowd can share. */
     void letIn(String address, String player, String text) {
-        Set<String> named = letIn.get(address, a -> new HashSet<>());
-        int count;
-        synchronized (named) {
-            if (named.size() > NAMED || !named.add(player)) {
-                return;
-            }
-            count = named.size();
+        if (told.asMap().putIfAbsent(address + " " + player, Boolean.TRUE) != null) {
+            return;
         }
-        login(count <= NAMED ? text : Text.colorize(PREFIX + "&7More players are joining from &f" + address
-                + "&7. They go unnamed for up to ten minutes."));
+        Crowd crowd = crowds.get(address, a -> new Crowd());
+        synchronized (crowd) {
+            if (crowd.named < NAMED) {
+                crowd.named++;
+                login(text);
+            } else if (crowd.announced) {
+                // Unnamed, and still in the count that a flood ends with.
+                synchronized (this) {
+                    hold();
+                }
+            } else {
+                // Said again for the next player where the ten seconds had no line left for it.
+                crowd.announced = login(Text.colorize(PREFIX + "&7More players are joining from &f" + address
+                        + "&7. They go unnamed for up to ten minutes."));
+            }
+        }
     }
 
-    private void login(String text) {
+    /** Whether the line went out, rather than into the count. */
+    private boolean login(String text) {
         synchronized (this) {
-            long now = nanos.getAsLong();
-            if (now - windowStart >= WINDOW.toNanos()) {
-                windowStart = now;
-                sent = 0;
-            }
+            openWindow();
             if (sent >= BURST) {
-                if (held++ == 0) {
-                    long left = WINDOW.toNanos() - (now - windowStart);
-                    timer.schedule(this::summarize, left, TimeUnit.NANOSECONDS);
-                }
-                return;
+                hold();
+                return false;
             }
             sent++;
         }
         deliver(text);
+        return true;
+    }
+
+    private void openWindow() {
+        long now = nanos.getAsLong();
+        if (now - windowStart >= WINDOW.toNanos()) {
+            windowStart = now;
+            sent = 0;
+        }
+    }
+
+    private void hold() {
+        openWindow();
+        if (held++ == 0) {
+            long left = WINDOW.toNanos() - (nanos.getAsLong() - windowStart);
+            timer.schedule(this::summarize, left, TimeUnit.NANOSECONDS);
+        }
     }
 
     /** Tells staff something about the plugin itself, unthrottled, with the plugin's prefix. */
@@ -97,6 +115,12 @@ final class Alerts {
             notice(Text.colorize("&7... and " + count + " more " + (count == 1 ? "login" : "logins")
                     + " refused or flagged in the last ten seconds."));
         }
+    }
+
+    /** The players let in from one address: how many were named, and whether staff know that there are more. */
+    private static final class Crowd {
+        private int named;
+        private boolean announced;
     }
 
     // The console's logger names the plugin on every line already.
