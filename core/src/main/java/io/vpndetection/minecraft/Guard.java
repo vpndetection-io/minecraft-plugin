@@ -64,10 +64,11 @@ final class Guard {
     /**
      * Starts the lookup a later {@link #check} will need, without waiting for it. A proxy calls it as
      * the connection arrives, so the answer is in hand, or in the air and shared, by the time the
-     * player has signed in.
+     * player has signed in. The name is only claimed at that point: one in bypass.txt puts the lookup
+     * off, and {@link #check} decides once the player has signed in.
      */
-    void prefetch(InetAddress address) {
-        if (!bypass.coversAddress(address)) {
+    void prefetch(String name, InetAddress address) {
+        if (!bypass.covers(name, null, address)) {
             client.lookupAsync(address.getHostAddress(), LOGIN).exceptionally(e -> null);
         }
     }

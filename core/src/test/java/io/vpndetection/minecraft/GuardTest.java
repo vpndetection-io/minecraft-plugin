@@ -339,8 +339,22 @@ class GuardTest {
     void aPrefetchIsTheLookupTheLoginThenUses() throws Exception {
         api.route("/" + VPN_IP, request -> new StubApi.Answer(200, Answers.keyless(VPN_IP, true), 300));
         Guard guard = guard("", "");
-        guard.prefetch(InetAddress.getByName(VPN_IP));
+        guard.prefetch("Alex", InetAddress.getByName(VPN_IP));
         assertEquals(Action.BLOCK, check(guard, VPN_IP).action());
+        assertEquals(1, api.count("/" + VPN_IP));
+    }
+
+    @Test
+    void aNameInTheBypassListIsNotLookedUpAheadOfItsLogin() throws Exception {
+        api.answer("/" + VPN_IP, Answers.keyless(VPN_IP, true));
+        InetAddress address = InetAddress.getByName(VPN_IP);
+        Guard guard = guard("", "notch");
+        guard.prefetch("Notch", address);
+        assertEquals(Action.ALLOW, guard.check("Notch", PLAYER, address).action());
+        assertEquals(0, api.count("/" + VPN_IP));
+        // Alex, from the same address, is judged as ever.
+        guard.prefetch("Alex", address);
+        assertEquals(Action.BLOCK, guard.check("Alex", UUID.randomUUID(), address).action());
         assertEquals(1, api.count("/" + VPN_IP));
     }
 
