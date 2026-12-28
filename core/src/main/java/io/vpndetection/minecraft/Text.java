@@ -18,7 +18,7 @@ public final class Text {
     private static final Pattern CODE = Pattern.compile("&([0-9a-fk-orA-FK-OR])");
     private static final Pattern SECTION = Pattern.compile("§[0-9a-fk-orxA-FK-ORX]");
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{([a-z]+)}");
-    private static final Pattern COMMAND = Pattern.compile("/(vpnd(?:etection)?)(?= |$)");
+    private static final Pattern COMMAND = Pattern.compile("(?<=^|[\\s(]|§.)/(vpnd(?:etection)?)(?= |$)");
 
     private Text() {}
 
@@ -51,7 +51,10 @@ public final class Text {
         return SECTION.matcher(colorize(text)).replaceAll("");
     }
 
-    /** Text for a proxy's console, which takes a command without its slash and answers one with it as unknown. */
+    /**
+     * Text for a proxy's console, which takes a command without its slash and answers one with it as unknown.
+     * A path that ends in the plugin's name keeps its own.
+     */
     public static String forProxyConsole(String text) {
         return COMMAND.matcher(text).replaceAll("$1");
     }

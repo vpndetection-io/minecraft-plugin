@@ -30,6 +30,8 @@ class TextTest {
         assertEquals("Run §fvpnd login §cagain. See https://docs.vpndetection.io/integrations/minecraft",
                 Text.forProxyConsole("Run §f/vpnd login §cagain. See https://docs.vpndetection.io/integrations/minecraft"));
         assertEquals("Try vpnd status", Text.forProxyConsole("Try /vpnd status"));
+        assertEquals("couldn't write /srv/plugins/vpndetection",
+                Text.forProxyConsole("couldn't write /srv/plugins/vpndetection"));
     }
 
     @Test
