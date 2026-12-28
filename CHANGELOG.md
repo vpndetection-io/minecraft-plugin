@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.3.3 - 2026-12-28
+
+### Fixes
+
+- Tell staff once in ten minutes of a player they were told of, however many made-up names join from the same address. A hundred of them had the player told of again ([`557cf68`](https://github.com/vpndetection-io/minecraft-plugin/commit/557cf68edd6d3a9a6603d3aaa3dbe052347d2f18)), ([`171ca8f`](https://github.com/vpndetection-io/minecraft-plugin/commit/171ca8f6adaf4da1ed8ff8402f88336254a1ad97))
+
 ## 1.3.2 - 2026-12-28
 
 ### Fixes
