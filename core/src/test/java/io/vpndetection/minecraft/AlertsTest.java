@@ -87,6 +87,40 @@ class AlertsTest {
     }
 
     @Test
+    void aPlayerPastTheRememberedIsStillToldOfOnce() throws Exception {
+        FakePlatform platform = new FakePlatform(dir);
+        long[] now = {0};
+        Alerts alerts = new Alerts(platform, timer, () -> now[0]);
+        for (int i = 0; i < Alerts.BURST; i++) {
+            alerts.refused("203.0.113." + i, "refused " + i);
+        }
+        for (int i = 0; i < Alerts.REMEMBERED; i++) {
+            alerts.letIn("172.58.0.1", "Held" + i, "held " + i);
+        }
+        now[0] = 11 * SECOND;
+        alerts.letIn("172.58.0.1", "Steve", "Steve joined");
+        alerts.letIn("172.58.0.1", "Steve", "Steve joined");
+        assertEquals(1, platform.notified.stream().filter(line -> line.endsWith(" Steve joined")).count());
+    }
+
+    @Test
+    void aPlayersTenMinutesAreTheirOwn() throws Exception {
+        FakePlatform platform = new FakePlatform(dir);
+        long[] now = {0};
+        Alerts alerts = new Alerts(platform, timer, () -> now[0]);
+        alerts.letIn("172.58.0.1", "Alice", "Alice joined");
+        now[0] = 595 * SECOND;
+        alerts.letIn("172.58.0.1", "Steve", "Steve joined");
+        now[0] = 606 * SECOND;
+        alerts.letIn("172.58.0.1", "Steve", "Steve joined");
+        assertEquals(2, platform.notified.size());
+
+        now[0] = 1196 * SECOND;
+        alerts.letIn("172.58.0.1", "Steve", "Steve joined");
+        assertEquals(3, platform.notified.size());
+    }
+
+    @Test
     void madeUpNamesFromOneAddressPushNothingElseOutOfMemory() throws Exception {
         FakePlatform platform = new FakePlatform(dir);
         long[] now = {0};

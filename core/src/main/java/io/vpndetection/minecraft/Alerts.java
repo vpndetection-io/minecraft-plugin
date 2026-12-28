@@ -4,8 +4,8 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 import java.time.Duration;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
@@ -21,8 +21,8 @@ final class Alerts {
     static final int BURST = 5;
     /** How many players let in from one address are named in ten minutes: a bot can join under any name. */
     static final int NAMED = 5;
-    /** How many of an address's players are remembered, so that names made up in a flood take no more room. */
-    private static final int REMEMBERED = 100;
+    /** How many of an address's players are remembered, the latest, so that a flood's made-up names push out only each other. */
+    static final int REMEMBERED = 100;
     private static final Duration AGAIN = Duration.ofMinutes(10);
     private static final Duration WINDOW = Duration.ofSeconds(10);
     private static final String PREFIX = "&8[&3VPNDetection&8] ";
@@ -31,8 +31,10 @@ final class Alerts {
     private final Platform platform;
     private final ScheduledExecutorService timer;
     private final LongSupplier nanos;
-    private final Cache<String, Boolean> refused = Caffeine.newBuilder().expireAfterWrite(AGAIN).maximumSize(10_000).build();
-    private final Cache<String, Crowd> crowds = Caffeine.newBuilder().expireAfterWrite(AGAIN).maximumSize(10_000).build();
+    private final Cache<String, Boolean> refused;
+    private final Cache<String, Crowd> crowds;
+    /** When each player let in was told of, by address: a player's ten minutes are their own, not the crowd's. */
+    private final Cache<String, Map<String, Long>> told;
     private long windowStart;
     private int sent;
     private int held;
@@ -41,6 +43,9 @@ final class Alerts {
         this.platform = platform;
         this.timer = timer;
         this.nanos = nanos;
+        this.refused = Caffeine.newBuilder().ticker(nanos::getAsLong).expireAfterWrite(AGAIN).maximumSize(10_000).build();
+        this.crowds = Caffeine.newBuilder().ticker(nanos::getAsLong).expireAfterWrite(AGAIN).maximumSize(10_000).build();
+        this.told = Caffeine.newBuilder().ticker(nanos::getAsLong).expireAfterAccess(AGAIN).maximumSize(10_000).build();
         this.windowStart = nanos.getAsLong();
     }
 
@@ -53,14 +58,21 @@ final class Alerts {
 
     /** Tells staff about {@code player}, let in from {@code address}, which a crowd can share. */
     void letIn(String address, String player, String text) {
-        Crowd crowd = crowds.get(address, a -> new Crowd());
-        synchronized (crowd) {
-            if (crowd.players.contains(player)) {
+        Map<String, Long> players = told.get(address, a -> new LinkedHashMap<>());
+        synchronized (players) {
+            long now = nanos.getAsLong();
+            Long before = players.get(player);
+            if (before != null && now - before < AGAIN.toNanos()) {
                 return;
             }
-            if (crowd.players.size() < REMEMBERED) {
-                crowd.players.add(player);
+            players.remove(player);
+            players.put(player, now);
+            if (players.size() > REMEMBERED) {
+                players.remove(players.keySet().iterator().next());
             }
+        }
+        Crowd crowd = crowds.get(address, a -> new Crowd());
+        synchronized (crowd) {
             if (crowd.named < NAMED) {
                 // A line the ten seconds had no room for named nobody.
                 crowd.named += login(text) ? 1 : 0;
@@ -126,7 +138,6 @@ final class Alerts {
 
     /** The players let in from one address: how many were named, and whether staff know that there are more. */
     private static final class Crowd {
-        private final Set<String> players = new HashSet<>();
         private int named;
         private boolean announced;
     }
