@@ -4,6 +4,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 import java.time.Duration;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ScheduledExecutorService;
@@ -34,7 +35,7 @@ final class Alerts {
     private final Cache<String, Boolean> refused;
     private final Cache<String, Crowd> crowds;
     /** When each player let in was told of, by address: a player's ten minutes are their own, not the crowd's. */
-    private final Cache<String, Map<String, Long>> told;
+    private final Cache<String, Map<String, Told>> told;
     private long windowStart;
     private int sent;
     private int held;
@@ -58,24 +59,29 @@ final class Alerts {
 
     /** Tells staff about {@code player}, let in from {@code address}, which a crowd can share. */
     void letIn(String address, String player, String text) {
-        Map<String, Long> players = told.get(address, a -> new LinkedHashMap<>());
+        Map<String, Told> players = told.get(address, a -> new LinkedHashMap<>());
+        long now = nanos.getAsLong();
         synchronized (players) {
-            long now = nanos.getAsLong();
-            Long before = players.get(player);
-            if (before != null && now - before < AGAIN.toNanos()) {
+            Told before = players.get(player);
+            if (before != null && now - before.at < AGAIN.toNanos()) {
                 return;
             }
             players.remove(player);
-            players.put(player, now);
+            players.put(player, new Told(now, false));
             if (players.size() > REMEMBERED) {
-                players.remove(players.keySet().iterator().next());
+                forgetOne(players, now);
             }
         }
         Crowd crowd = crowds.get(address, a -> new Crowd());
         synchronized (crowd) {
             if (crowd.named < NAMED) {
                 // A line the ten seconds had no room for named nobody.
-                crowd.named += login(text) ? 1 : 0;
+                if (login(text)) {
+                    crowd.named++;
+                    synchronized (players) {
+                        players.replace(player, new Told(now, true));
+                    }
+                }
             } else if (crowd.announced) {
                 // Unnamed, and still in the count that a flood ends with.
                 synchronized (this) {
@@ -85,6 +91,18 @@ final class Alerts {
                 // Said again for the next player where the ten seconds had no line left for it.
                 crowd.announced = login(Text.colorize(PREFIX + "&7More players are joining from &f" + address
                         + "&7. They go unnamed for up to ten minutes."));
+            }
+        }
+    }
+
+    /** Forgets the oldest player whose line didn't go out: made-up names can't push out one staff were told of. */
+    private static void forgetOne(Map<String, Told> players, long now) {
+        Iterator<Told> oldest = players.values().iterator();
+        while (oldest.hasNext()) {
+            Told one = oldest.next();
+            if (!one.named || now - one.at >= AGAIN.toNanos()) {
+                oldest.remove();
+                return;
             }
         }
     }
@@ -133,6 +151,17 @@ final class Alerts {
         if (count > 0) {
             notice(Text.colorize("&7... and " + count + " more " + (count == 1 ? "login" : "logins")
                     + " refused or flagged in the last ten seconds."));
+        }
+    }
+
+    /** When a player was let in, and whether the line that names them went out. */
+    private static final class Told {
+        private final long at;
+        private final boolean named;
+
+        private Told(long at, boolean named) {
+            this.at = at;
+            this.named = named;
         }
     }
 
