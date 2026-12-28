@@ -15,6 +15,8 @@ final class FakePlatform implements Platform {
     final List<String> errors = new CopyOnWriteArrayList<>();
     final List<String> notified = new CopyOnWriteArrayList<>();
     final Map<String, OnlinePlayer> online = new ConcurrentHashMap<>();
+    /** What happens while a line is on its way to staff. */
+    Runnable onNotify = () -> { };
 
     FakePlatform(Path dir) {
         this.dir = dir;
@@ -48,6 +50,7 @@ final class FakePlatform implements Platform {
     @Override
     public void notify(String permission, String text) {
         notified.add(permission + " " + text);
+        onNotify.run();
     }
 
     @Override

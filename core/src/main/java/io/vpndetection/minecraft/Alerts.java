@@ -79,7 +79,11 @@ final class Alerts {
                 if (login(text)) {
                     crowd.named++;
                     synchronized (players) {
-                        players.replace(player, new Told(now, true));
+                        // Put and not replaced: a flood can have pushed the player out while the line was on its way.
+                        players.put(player, new Told(now, true));
+                        if (players.size() > REMEMBERED) {
+                            forgetOne(players, now);
+                        }
                     }
                 }
             } else if (crowd.announced) {
