@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.3.2 - 2026-12-28
+
+### Fixes
+
+- Name five players from one flagged address even when the ten seconds had no room for the first of them. A held-back line used up one of the five ([`b3fe4b2`](https://github.com/vpndetection-io/minecraft-plugin/commit/b3fe4b2ae3e9306cdbcf446c21e58d4a603e34bb))
+- Remember the last hundred names from an address, each for ten minutes of its own, so that a bot's made-up names no longer push other addresses out and have their alerts told again ([`b3fe4b2`](https://github.com/vpndetection-io/minecraft-plugin/commit/b3fe4b2ae3e9306cdbcf446c21e58d4a603e34bb)), ([`0ca93ee`](https://github.com/vpndetection-io/minecraft-plugin/commit/0ca93ee135ccb7951e31cb8d0815e52bfa57eae5))
+- In a proxy's console, keep the slash of a path that ends in `/vpndetection` ([`717d777`](https://github.com/vpndetection-io/minecraft-plugin/commit/717d777aa101a244bd2a5605a312aa0280caee89))
+
 ## 1.3.1 - 2026-12-27
 
 ### Fixes
