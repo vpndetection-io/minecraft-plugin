@@ -69,6 +69,43 @@ class AlertsTest {
     }
 
     @Test
+    void aPlayerWhoseLineIsHeldBackIsNotOneOfTheNamed() throws Exception {
+        FakePlatform platform = new FakePlatform(dir);
+        long[] now = {0};
+        Alerts alerts = new Alerts(platform, timer, () -> now[0]);
+        for (int i = 0; i < Alerts.BURST; i++) {
+            alerts.refused("203.0.113." + i, "refused " + i);
+        }
+        for (int i = 0; i < Alerts.NAMED; i++) {
+            alerts.letIn("172.58.0.1", "Held" + i, "held " + i);
+        }
+        assertEquals(Alerts.BURST, platform.notified.size());
+
+        now[0] = 11 * SECOND;
+        alerts.letIn("172.58.0.1", "Steve", "Steve joined");
+        assertEquals(Engine.ALERTS + " Steve joined", platform.notified.get(platform.notified.size() - 1));
+    }
+
+    @Test
+    void madeUpNamesFromOneAddressPushNothingElseOutOfMemory() throws Exception {
+        FakePlatform platform = new FakePlatform(dir);
+        long[] now = {0};
+        Alerts alerts = new Alerts(platform, timer, () -> now[0]);
+        for (int i = 0; i < 20_000; i++) {
+            alerts.letIn("172.58.0.1", "Bot" + i, "bot");
+        }
+        now[0] = 11 * SECOND;
+        alerts.refused("203.0.113.1", "refused");
+        for (int i = 20_000; i < 40_000; i++) {
+            alerts.letIn("172.58.0.1", "Bot" + i, "bot");
+        }
+        now[0] = 22 * SECOND;
+        int before = platform.notified.size();
+        alerts.refused("203.0.113.1", "refused again");
+        assertEquals(before, platform.notified.size(), "the same address again, within ten minutes");
+    }
+
+    @Test
     void aFloodFromOneAddressIsCountedAndThenSaidToGoOn() throws Exception {
         FakePlatform platform = new FakePlatform(dir);
         long[] now = {10 * SECOND - TimeUnit.MILLISECONDS.toNanos(20)};

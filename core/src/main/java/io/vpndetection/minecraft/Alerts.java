@@ -4,6 +4,8 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 import java.time.Duration;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
@@ -19,6 +21,8 @@ final class Alerts {
     static final int BURST = 5;
     /** How many players let in from one address are named in ten minutes: a bot can join under any name. */
     static final int NAMED = 5;
+    /** How many of an address's players are remembered, so that names made up in a flood take no more room. */
+    private static final int REMEMBERED = 100;
     private static final Duration AGAIN = Duration.ofMinutes(10);
     private static final Duration WINDOW = Duration.ofSeconds(10);
     private static final String PREFIX = "&8[&3VPNDetection&8] ";
@@ -27,7 +31,7 @@ final class Alerts {
     private final Platform platform;
     private final ScheduledExecutorService timer;
     private final LongSupplier nanos;
-    private final Cache<String, Boolean> told = Caffeine.newBuilder().expireAfterWrite(AGAIN).maximumSize(10_000).build();
+    private final Cache<String, Boolean> refused = Caffeine.newBuilder().expireAfterWrite(AGAIN).maximumSize(10_000).build();
     private final Cache<String, Crowd> crowds = Caffeine.newBuilder().expireAfterWrite(AGAIN).maximumSize(10_000).build();
     private long windowStart;
     private int sent;
@@ -42,21 +46,24 @@ final class Alerts {
 
     /** Tells staff about a login refused from {@code address}, once whatever names are tried from it. */
     void refused(String address, String text) {
-        if (told.asMap().putIfAbsent(address, Boolean.TRUE) == null) {
+        if (refused.asMap().putIfAbsent(address, Boolean.TRUE) == null) {
             login(text);
         }
     }
 
     /** Tells staff about {@code player}, let in from {@code address}, which a crowd can share. */
     void letIn(String address, String player, String text) {
-        if (told.asMap().putIfAbsent(address + " " + player, Boolean.TRUE) != null) {
-            return;
-        }
         Crowd crowd = crowds.get(address, a -> new Crowd());
         synchronized (crowd) {
+            if (crowd.players.contains(player)) {
+                return;
+            }
+            if (crowd.players.size() < REMEMBERED) {
+                crowd.players.add(player);
+            }
             if (crowd.named < NAMED) {
-                crowd.named++;
-                login(text);
+                // A line the ten seconds had no room for named nobody.
+                crowd.named += login(text) ? 1 : 0;
             } else if (crowd.announced) {
                 // Unnamed, and still in the count that a flood ends with.
                 synchronized (this) {
@@ -119,6 +126,7 @@ final class Alerts {
 
     /** The players let in from one address: how many were named, and whether staff know that there are more. */
     private static final class Crowd {
+        private final Set<String> players = new HashSet<>();
         private int named;
         private boolean announced;
     }
