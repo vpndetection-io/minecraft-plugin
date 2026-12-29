@@ -74,6 +74,13 @@ final class Alerts {
         }
         Crowd crowd = crowds.get(address, a -> new Crowd());
         synchronized (crowd) {
+            // Told of while this one waited, after a flood had pushed the player out.
+            synchronized (players) {
+                Told before = players.get(player);
+                if (before != null && before.named && now - before.at < AGAIN.toNanos()) {
+                    return;
+                }
+            }
             if (crowd.named < NAMED) {
                 // A line the ten seconds had no room for named nobody.
                 if (login(text)) {

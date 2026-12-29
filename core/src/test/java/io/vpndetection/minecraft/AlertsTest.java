@@ -142,6 +142,32 @@ class AlertsTest {
     }
 
     @Test
+    void aPlayerBackWhileTheirLineIsOnItsWayThroughAFloodIsToldOfOnce() throws Exception {
+        FakePlatform platform = new FakePlatform(dir);
+        long[] now = {0};
+        Alerts alerts = new Alerts(platform, timer, () -> now[0]);
+        // Steve's is the last line these ten seconds have room for, so no made-up name takes one.
+        for (int i = 1; i < Alerts.BURST; i++) {
+            alerts.refused("203.0.113." + i, "refused " + i);
+        }
+        Thread back = new Thread(() -> alerts.letIn("172.58.0.1", "Steve", "Steve joined"));
+        platform.onNotify = () -> {
+            platform.onNotify = () -> { };
+            for (int i = 0; i < 2 * Alerts.REMEMBERED; i++) {
+                alerts.letIn("172.58.0.1", "Bot" + i, "bot");
+            }
+            now[0] = 20 * SECOND;
+            back.start();
+            while (back.getState() != Thread.State.BLOCKED && back.isAlive()) {
+                Thread.onSpinWait();
+            }
+        };
+        alerts.letIn("172.58.0.1", "Steve", "Steve joined");
+        back.join();
+        assertEquals(1, platform.notified.stream().filter(line -> line.endsWith(" Steve joined")).count());
+    }
+
+    @Test
     void aPlayersTenMinutesAreTheirOwn() throws Exception {
         FakePlatform platform = new FakePlatform(dir);
         long[] now = {0};
