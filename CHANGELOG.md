@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.3.4 - 2026-12-29
+
+### Fixes
+
+- Tell staff once of a player who comes back while their line is still on its way. With a flood of made-up names from the same address, they were told of the player twice ([`22be604`](https://github.com/vpndetection-io/minecraft-plugin/commit/22be6043bbc17039ade8a4ebe83e12d7b8648dcd))
+
 ## 1.3.3 - 2026-12-28
 
 ### Fixes
