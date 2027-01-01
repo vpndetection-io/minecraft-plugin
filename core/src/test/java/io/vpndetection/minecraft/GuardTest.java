@@ -130,6 +130,17 @@ class GuardTest {
     }
 
     @Test
+    void aPublicProxyOnAPhoneNetworkAlertsAsAPhonesOwnDoes() throws Exception {
+        String ip = "172.58.0.5";
+        String key = "api-key: \"vd_test_0123456789abcdef\"\n";
+        api.answer("/" + ip, Answers.phone(ip).replace("\"is_pubproxy\":false", "\"is_pubproxy\":true"));
+        Verdict verdict = check(guard(key, ""), ip);
+        assertEquals(Action.ALERT, verdict.action());
+        assertEquals(List.of("public proxy"), verdict.reasons());
+        assertEquals(Action.BLOCK, check(guard(key + "block-phone-proxies: true", ""), ip).action());
+    }
+
+    @Test
     void aPhoneNetworkSoftensWhatAPhoneCanBeAlone() throws Exception {
         String key = "api-key: \"vd_test_0123456789abcdef\"\n";
         String isp = "172.58.0.2";
