@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.3.5 - 2027-01-01
+
+### Fixes
+
+- Let players on a phone network in where their address is marked as a public proxy, with an alert to staff, as for a residential or mobile proxy. Thousands share such an address, and `proxy: block` turned all of them away. `block-phone-proxies: true` in `config.yml` refuses them again, and datacenter proxies are refused as before ([`e15521a`](https://github.com/vpndetection-io/minecraft-plugin/commit/e15521a65c9527950c9afa5822aa736a4c5a8973))
+- Take SDK 7.2.0: a rule naming an accented city or network now matches on a server whose Java isn't set to UTF-8, and a rule no answer could match, such as one with an unquoted date, is reported and skipped ([`b494785`](https://github.com/vpndetection-io/minecraft-plugin/commit/b49478522bfc4ab292a31e75f047bf4b141928a6))
+
 ## 1.3.4 - 2026-12-29
 
 ### Fixes
